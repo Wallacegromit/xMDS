@@ -1,0 +1,61 @@
+! xMDS 1.5 - X resources
+!
+! These are the defaults built into xMDS (the fallback list of
+! src/main.c). Copy the lines you want to change into ~/.Xdefaults (or
+! ~/.Xresources), edit the values, then
+!     xrdb -merge ~/.Xdefaults
+! and start xmds again. A line given here overrides the built-in one;
+! the lines you leave out keep their default.
+!
+! "XMds" is the application class: keep it in front of every line, or
+! the resource applies to every X program (a bare *background would
+! recolour them all). Lines starting with ! are comments.
+!
+! The file is complete, so it can also be installed for every user as
+! the app-defaults file /usr/share/X11/app-defaults/XMds (keep it
+! complete then: an app-defaults file replaces all the built-in defaults).
+
+! ---- fonts ------------------------------------------------------------
+! buttons, labels, menus, entry fields
+XMds*fontList:                  -misc-fixed-bold-r-normal--13-*-*-*-*-70-iso8859-1
+! the two-letter buttons on the left of the circuit page (SL, WI, ...)
+XMds*stripButton.fontList:      -misc-fixed-bold-r-normal--13-*-*-*-*-70-iso8859-1
+
+! ---- colours ----------------------------------------------------------
+! every widget not set below (panels, menus, dialogs)
+XMds*background:                #c6c6de
+XMds*foreground:                black
+! the desktop, and the disk icons of the design files on it
+XMds*desktop.background:        #55555e
+XMds*desktopIcon.background:    #55555e
+! entry fields, text windows (netlist, logs, report), lists
+XMds*XmTextField.background:    #eeeeff
+XMds*XmText.background:         #eeeeff
+XMds*XmList.background:         #eeeeff
+! internal windows: title bar, title text, _ O X buttons, iconified window
+XMds*mdiTitleBar.background:    #a9a9d4
+XMds*mdiTitle.background:       #a9a9d4
+XMds*mdiButton.background:      #a9a9d4
+XMds*mdiIcon.background:        #b4b4d8
+! circuit page, plot area and artwork preview
+XMds*canvas.background:         white
+XMds*plotCanvas.background:     white
+XMds*artCanvas.background:      white
+! status line at the bottom
+XMds*statusLine.background:     #c6c6de
+
+! ---- sizes ------------------------------------------------------------
+! keyboard-focus frame around widgets (0 = none)
+XMds*highlightThickness:        0
+! verb buttons of the command bar (WINDOW, PERFORM, ...)
+XMds*cmdButton.marginWidth:     4
+XMds*cmdButton.marginHeight:    1
+XMds*cmdButton.shadowThickness: 2
+! buttons of the Menu panel, ** Done **, More parts..
+XMds*menuButton.shadowThickness: 2
+! the strip buttons of the circuit page
+XMds*stripButton.marginWidth:   1
+XMds*stripButton.marginHeight:  0
+XMds*stripButton.shadowThickness: 2
+! buttons of a display (TRACES, AXES, ...)
+XMds*plotButton.marginHeight:   0
