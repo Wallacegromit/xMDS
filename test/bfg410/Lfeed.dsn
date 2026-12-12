@@ -1,0 +1,47 @@
+XMDS 1
+TITLE Common emitter amplifier with a packaged transistor model file
+PAGE 10 10 782 460
+COMP PORT P1 2 -12 0 0
+P Num 1
+P Z 50
+P Vac auto
+COMP PORT P2 14 -12 2 0
+P Num 2
+P Z 50
+P Vac auto
+COMP SP SP1 -7 -18 0 0
+P Sweep lin
+P Points 11
+P Start 2.4G
+P Stop 2.5G
+COMP MSUB MSUB1 -7 -11 0 0
+P H 0.5mm
+P Er 4.6
+COMP C C4 11 -9 1 0
+P C 100p
+P Q 
+P F 1G
+P Mode prop
+P Pkg 
+P Lpkg 
+P Cpkg 
+COMP GND GND5 11 -6 0 0
+COMP MLIN TL1 6 -12 2 0
+P W 0.2mm
+P L 17.5mm
+COMP TEXT TXT1 3 -19 0 0
+P Text trimming for serial inductor\n to provide l/4 length
+WIRE 2 -12 4 -12
+WIRE 11 -11 11 -12
+WIRE 11 -7 11 -6
+WIRE 11 -12 8 -12
+WIRE 11 -12 14 -12
+DISPLAY 1 1 0 1 0 1 0 64 592 520 400 DISPLAY 1
+DS 
+TRACE S11
+ENDDISPLAY
+DISPLAY 1 1 0 1 0 1 0 591 591 520 400 DISPLAY 2
+DS 
+TRACE S22
+ENDDISPLAY
+END

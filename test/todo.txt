@@ -1,0 +1,41 @@
+for IC:
+=======
+
+- be able to choose the section tt ff ss ...
+
+general:
+========
+
+- create a debug mode where the netlist are saved automatically
+- when creating a netlist add some NL just before adding a subcircuit
+- when creating a netlist add some NL just before the .control section
+- when includeing a subfile , be able to add it using the relative path
+- enlarge the file selection dialog
+- for snp files be able to under sample the files
+
+markers:
+========
+- be able to move the marker left to right, and be able to select
+- have marker function : min max and 3db bandwidth
+
+on smith:
+========
+- be able to trace swrCircle(2)
+
+ngspice:
+========
+- be able to encrease the amount of cores
+
+
+for inductance, cap and res:
+=============================
+- be able to choose a serie E12 E24 E48 E96, and select the 
+closest value (show it in grey)
+
+layout:
+=======
+- if a snp is used, be able to indicate a package
+
+tools
+======
+- call gsmc for matching purposes

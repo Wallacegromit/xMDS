@@ -1,0 +1,54 @@
+XMDS 1
+TITLE Series resonator: ideal and finite-Q L and C
+PAGE 6 6 700 420
+COMP SP SP1 -4 -12 0 0
+P Sweep lin
+P Points 401
+P Start 80M
+P Stop 120M
+COMP TEXT TXT1 -6 -4 0 0
+P Text L Q=50, C Q=500 at 100 MHz (ports 1-2)
+COMP PORT P1 -10 0 0 0
+P Num 1
+P Z 50
+P Vac auto
+COMP L L1 -6 0 0 0
+P L 1u
+P Q 50
+P F 100M
+P Mode prop
+COMP C C1 0 0 0 0
+P C 2.533p
+P Q 500
+P F 100M
+P Mode prop
+COMP PORT P2 4 0 0 1
+P Num 2
+P Z 50
+P Vac auto
+COMP TEXT TXT2 -6 6 0 0
+P Text ideal L and C (ports 3-4)
+COMP PORT P3 -10 10 0 0
+P Num 3
+P Z 50
+P Vac auto
+COMP L L2 -6 10 0 0
+P L 1u
+COMP C C2 0 10 0 0
+P C 2.533p
+COMP PORT P4 4 10 0 1
+P Num 4
+P Z 50
+P Vac auto
+WIRE -8 0 -10 0
+WIRE -4 0 -2 0
+WIRE 2 0 4 0
+WIRE -8 10 -10 10
+WIRE -4 10 -2 10
+WIRE 2 10 4 10
+DISPLAY 0 1 0 1 0 1 0 6 440 560 330 DISPLAY 1
+DS SP1
+TRACE db(S21)
+TRACE db(S43)
+ENDDISPLAY
+END

@@ -1,0 +1,81 @@
+XMDS 1
+TITLE untitled
+PAGE 10 10 1246 609
+COMP SUB X1 13 -10 0 0
+P File bfg410w.dsn
+P Params 
+COMP PORT P1 -14 -10 0 0
+P Num 1
+P Z 50
+P Vac auto
+COMP PORT P2 33 -10 2 0
+P Num 2
+P Z 50
+P Vac auto
+COMP SP SP1 11 -2 0 0
+P Sweep lin
+P Points 3
+P Start 2.4G
+P Stop 2.5G
+COMP GND GND2 -2 -5 0 0
+COMP SP SP2 18 -2 0 0
+P Sweep dec
+P Points 201
+P Start 100M
+P Stop 10G
+COMP S2P S1 -8 -19 0 0
+P File ../../lib/filter/ISM_2G4/LFB182G45/LFB182G45CGFD436.s2p
+P Model auto
+P Order 
+COMP S2P S2 3 -16 0 0
+P File ../../lib/ind/0603/johanson_multiL/L-14C2N2_SER.s2p
+P Model auto
+P Order 
+COMP S2P S3 -2 -7 1 0
+P File ../../lib/cap/0603/johanson_Sseries/R14S100-H-SER.s2p
+P Model auto
+P Order 
+COMP S2P S4 25 -4 1 0
+P File /pro/local/appl/xMDS/lib/ind/0603/johanson_multiL/L-14C22N_SER.s2p
+P Model auto
+P Order 
+COMP GND GND1 25 -2 0 0
+COMP S2P S5 29 -13 0 0
+P File /pro/local/appl/xMDS/lib/ind/0603/johanson_multiL/L-14C4N7_SER.s2p
+P Model auto
+P Order 
+WIRE -2 -9 -2 -10
+WIRE 8 -10 5 -10
+WIRE -14 -10 -10 -10
+WIRE -2 -10 -6 -10
+WIRE -2 -10 1 -10
+WIRE -10 -10 -10 -19
+WIRE -6 -10 -6 -19
+WIRE 5 -10 5 -16
+WIRE 1 -10 1 -16
+WIRE 25 -6 25 -10
+WIRE 25 -10 18 -10
+WIRE 27 -13 25 -13
+WIRE 25 -13 25 -10
+WIRE 31 -13 31 -10
+WIRE 31 -10 33 -10
+DISPLAY 3 1 0 1 0 1 0 14 441 461 130 DISPLAY 1
+DS 
+TRACE SP1:db(S11)
+TRACE SP1:db(S21)
+ENDDISPLAY
+DISPLAY 1 1 0 1 0 1 0 998 667 520 400 DISPLAY 2
+DS 
+TRACE S11
+ENDDISPLAY
+DISPLAY 1 1 0 1 0 1 0 991 10 520 400 DISPLAY 3
+DS 
+TRACE S22
+ENDDISPLAY
+DISPLAY 0 1 7.09437605e+09 1.29573915e+10 -73.3333333 -40 1 14 407 807 678 DISPLAY 4
+DS 
+TRACE SP2:db(S11)
+TRACE SP2:db(S21)
+TRACE SP2:db(S22)
+ENDDISPLAY
+END

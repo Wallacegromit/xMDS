@@ -1,0 +1,13 @@
+xMDS 2.3 netlist : untitled
+.lib "/pro/local/appl/xMDS/lib/pdk/180nm/mos180.lib" tt
+* M1: model nch (nmos) from ../../lib/pdk/180nm/mos180.lib
+M1 n1 n2 0 0 nch W=1e-05 L=1e-06
+V1 n1 0 dc 0.9
+V2 n2 0 dc 0.6
+.options temp=27
+.control
+set filetype=ascii
+op
+write ./OP1.raw
+.endc
+.end

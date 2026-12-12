@@ -1,0 +1,50 @@
+XMDS 1
+TITLE 10 dB coupled-line coupler, 2 GHz, RO4003C
+PAGE 6 6 960 440
+COMP MSUB MSUB1 -10 -10 0 0
+P H 0.508mm
+P Er 3.55
+COMP SP SP1 2 -10 0 0
+P Sweep lin
+P Points 301
+P Start 0.5G
+P Stop 3.5G
+COMP TEXT TXT1 -8 8 0 0
+P Text 1 in, 2 through, 4 coupled, 3 isolated
+COMP MCLIN CL1 0 0 0 0
+P W 0.95mm
+P S 0.08mm
+P L 23mm
+COMP PORT P1 -8 -1 0 0
+P Num 1
+P Z 50
+P Vac auto
+COMP PORT P2 8 -1 0 1
+P Num 2
+P Z 50
+P Vac auto
+COMP PORT P3 8 4 0 1
+P Num 3
+P Z 50
+P Vac auto
+COMP PORT P4 -8 4 0 0
+P Num 4
+P Z 50
+P Vac auto
+WIRE -8 -1 -2 -1
+WIRE 2 -1 8 -1
+WIRE -2 1 -2 4
+WIRE -2 4 -8 4
+WIRE 2 1 2 4
+WIRE 2 4 8 4
+DISPLAY 0 0 5e8 3.5e9 -50 0 0 6 456 560 340 DISPLAY 1
+DS SP1
+TRACE db(S21)
+TRACE db(S41)
+TRACE db(S31)
+ENDDISPLAY
+DISPLAY 0 0 5e8 3.5e9 -50 0 0 572 456 400 340 DISPLAY 2
+DS SP1
+TRACE db(S11)
+ENDDISPLAY
+END

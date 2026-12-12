@@ -1,0 +1,107 @@
+XMDS 1
+TITLE Measured filter in the time domain: S2P block vs microstrip circuit
+PAGE 10 10 760 560
+DATAFILE lpf_wideband.s2p
+COMP MSUB MSUB1 -20 -9 0 0
+P H 0.813mm
+P Er 3.38
+COMP TRAN TRAN1 -10 -9 0 0
+P Step 1p
+P Stop 6n
+P Start 0
+P MaxStep 2p
+COMP VPULSE V1 -20 2 0 0
+P V1 0
+P V2 1
+P Td 0.2n
+P Tr 50p
+P Tf 50p
+P Pw 3n
+P Per 10n
+COMP GND GA1 -20 4 0 0
+COMP R RS1 -16 0 0 0
+P R 50
+P Pkg 
+P Lpkg 
+P Cpkg 
+COMP NAME NI1 -14 0 0 0
+P Net in1
+COMP VPULSE V2 -20 14 0 0
+P V1 0
+P V2 1
+P Td 0.2n
+P Tr 50p
+P Tf 50p
+P Pw 3n
+P Per 10n
+COMP GND GA2 -20 16 0 0
+COMP R RS2 -16 12 0 0
+P R 50
+P Pkg 
+P Lpkg 
+P Cpkg 
+COMP NAME NI2 -12 12 0 0
+P Net in2
+COMP S2P F1 -11 0 0 0
+P File lpf_wideband.s2p
+P Model auto
+P Order 
+COMP R RL1 -4 2 1 0
+P R 50
+P Pkg 
+P Lpkg 
+P Cpkg 
+COMP GND GB1 -4 4 0 0
+COMP NAME NO1 -4 0 0 0
+P Net out1
+COMP MLIN TL1 -10 12 0 0
+P W 1.85mm
+P L 5mm
+COMP MLIN TL2 -6 12 0 0
+P W 0.45mm
+P L 6mm
+COMP MLIN TL3 -2 12 0 0
+P W 5.5mm
+P L 7mm
+COMP MLIN TL4 2 12 0 0
+P W 0.45mm
+P L 9mm
+COMP MLIN TL5 6 12 0 0
+P W 5.5mm
+P L 7mm
+COMP MLIN TL6 10 12 0 0
+P W 0.45mm
+P L 6mm
+COMP MLIN TL7 14 12 0 0
+P W 1.85mm
+P L 5mm
+COMP R RL2 16 14 1 0
+P R 50
+P Pkg 
+P Lpkg 
+P Cpkg 
+COMP GND GB2 16 16 0 0
+COMP NAME NO2 16 12 0 0
+P Net out2
+COMP TEXT TXT1 2 1 0 0
+P Text F1: lpf_wideband.s2p (10 MHz - 30 GHz). With a TRAN controller, Model=auto uses the rational fit
+COMP TEXT TXT2 20 13 0 0
+P Text the same filter drawn from microstrip lines (lpf_microstrip.dsn)
+COMP TEXT TXT3 -20 20 0 0
+P Text 1 V pulse, 50 ps edges, from 50 ohm: out1 (S2P block) and out2 (circuit) should overlay
+WIRE -20 0 -18 0
+WIRE -20 12 -18 12
+WIRE -14 12 -12 12
+WIRE -9 0 -4 0
+WIRE -14 0 -13 0
+DISPLAY 0 1 5.66106647e-10 8.39298758e-10 0.535797991 0.570117187 0 6 456 540 360 OUTPUT
+DS TRAN1
+TRACE v(out1)
+TRACE v(out2)
+ENDDISPLAY
+DISPLAY 0 0 0 6e-09 -0.2 0.8 0 552 456 540 360 INPUT (TDR)
+DS TRAN1
+TRACE v(in1)
+TRACE v(in2)
+ENDDISPLAY
+END

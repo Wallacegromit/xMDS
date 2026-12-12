@@ -1,0 +1,120 @@
+XMDS 1
+TITLE Coupled-line band-pass filter tuned by the ASCO optimizer
+PAGE 6 6 960 440
+COMP MSUB MSUB1 -40 -24 0 0
+P H 0.813mm
+P Er 3.38
+COMP SP SP1 -26 -24 0 0
+P Sweep lin
+P Points 181
+P Start 1.5G
+P Stop 3.3G
+COMP TEXT TXT1 -4 -30 0 0
+P Text Optimize (F6): gaps and lengths for |S11| < -20 dB from 2.3 to 2.5 GHz
+COMP VAR VAR1 -36 13 0 0
+P V1 W1=1.38mm
+P V2 W2=1.82mm
+P V3 W3=1.85mm
+P V4 
+P V5 
+P V6 
+COMP VAR VAR2 -22 13 0 0
+P V1 S1=0.13mm
+P V2 S2=0.79mm
+P V3 S3=1.06mm
+P V4 L1=19.63mm
+P V5 L2=19.23mm
+P V6 L3=19.18mm
+COMP OPTIM OPTIM1 -12 -24 0 0
+P Iter 40
+P NP 30
+P Var1 S1 0.08m 0.3m
+P Var2 S2 0.5m 1.2m
+P Var3 S3 0.7m 1.5m
+P Var4 L1 18m 21m
+P Var5 L2 18m 21m
+P Var6 L3 18m 21m
+P Var7 
+P Var8 
+P Method 3
+P F 0.85
+P CR 1
+P Seed 3
+P CostVar 1e-6
+COMP GOAL GOAL1 2 -24 0 0
+P Expr db(S11)
+P Op <
+P Value -20
+P Start 2.3G
+P Stop 2.5G
+P Weight 1
+P DS 
+COMP GOAL GOAL2 16 -24 0 0
+P Expr db(S21)
+P Op <
+P Value -30
+P Start 1.5G
+P Stop 2.1G
+P Weight 1
+P DS 
+COMP GOAL GOAL3 30 -24 0 0
+P Expr db(S21)
+P Op <
+P Value -30
+P Start 2.7G
+P Stop 3.3G
+P Weight 1
+P DS 
+COMP SUB X1 -36 0 0 0
+P File cl_section.dsn
+P Params W=W1 S=S1 L=L1
+COMP SUB X2 -22 6 0 0
+P File cl_section.dsn
+P Params W=W2 S=S2 L=L2
+COMP SUB X3 -8 0 0 0
+P File cl_section.dsn
+P Params W=W3 S=S3 L=L3
+COMP SUB X4 6 6 0 0
+P File cl_section.dsn
+P Params W=W3 S=S3 L=L3
+COMP SUB X5 20 0 0 0
+P File cl_section.dsn
+P Params W=W2 S=S2 L=L2
+COMP SUB X6 34 6 0 0
+P File cl_section.dsn
+P Params W=W1 S=S1 L=L1
+COMP PORT P1 -45 0 0 0
+P Num 1
+P Z 50
+P Vac auto
+COMP PORT P2 49 6 0 1
+P Num 2
+P Z 50
+P Vac auto
+WIRE -31 0 -29 0
+WIRE -29 0 -29 6
+WIRE -29 6 -27 6
+WIRE -17 6 -15 6
+WIRE -15 6 -15 0
+WIRE -15 0 -13 0
+WIRE -3 0 -1 0
+WIRE -1 0 -1 6
+WIRE -1 6 1 6
+WIRE 11 6 13 6
+WIRE 13 6 13 0
+WIRE 13 0 15 0
+WIRE 25 0 27 0
+WIRE 27 0 27 6
+WIRE 27 6 29 6
+WIRE -45 0 -41 0
+WIRE 39 6 49 6
+DISPLAY 0 0 1.5e9 3.3e9 -60 0 0 6 456 560 340 DISPLAY 1
+DS SP1
+TRACE db(S21)
+TRACE db(S11)
+ENDDISPLAY
+DISPLAY 0 0 2.2e9 2.6e9 -0.5 0 0 572 456 400 340 DISPLAY 2
+DS SP1
+TRACE db(S21)
+ENDDISPLAY
+END

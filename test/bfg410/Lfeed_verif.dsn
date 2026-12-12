@@ -1,0 +1,36 @@
+XMDS 1
+TITLE Common emitter amplifier with a packaged transistor model file
+PAGE 10 10 673 440
+COMP PORT P1 5 -5 0 0
+P Num 1
+P Z 50
+P Vac auto
+COMP SP SP1 5 -14 0 0
+P Sweep lin
+P Points 3
+P Start 2.4G
+P Stop 2.5G
+COMP MSUB MSUB1 11 -2 0 0
+P H 0.5mm
+P Er 4.6
+COMP TEXT TXT1 12 -13 0 0
+P Text trimming for serial inductor\n to provide l/4 length
+COMP PORT P3 21 -5 0 1
+P Num 2
+P Z 50
+P Vac auto
+COMP SUB X1 13 -5 0 0
+P File Lfeed_spiral.dsn
+P Params 
+WIRE 8 -5 7 -5
+WIRE 7 -5 5 -5
+WIRE 21 -5 18 -5
+DISPLAY 1 1 0 1 0 1 0 64 592 520 400 DISPLAY 1
+DS 
+TRACE S11
+ENDDISPLAY
+DISPLAY 1 1 0 1 0 1 0 591 591 520 400 DISPLAY 2
+DS 
+TRACE S22
+ENDDISPLAY
+END

@@ -1,0 +1,79 @@
+XMDS 1
+TITLE Common emitter amplifier with a packaged transistor model file
+PAGE 10 10 676 574
+COMP PORT P1 5 -5 0 0
+P Num 1
+P Z 50
+P Vac auto
+COMP SP SP1 -7 -18 0 0
+P Sweep lin
+P Points 11
+P Start 2.4G
+P Stop 2.5G
+COMP MSUB MSUB1 -7 -11 0 0
+P H 0.5mm
+P Er 4.6
+COMP VAR VAR1 -7 -6 0 0
+P V1 Cl=10p
+P V2 n=2.4
+P V3 
+P V4 
+P V5 
+P V6 
+COMP SPIRAL SPL1 14 -5 0 0
+P N n
+P Di 1mm
+P W 0.2mm
+P S 0.25mm
+P Shape circ
+P T 35um
+P Sigma 5.8e7
+P Hg 
+COMP C C1 23 -1 1 0
+P C 100p
+P Q 
+P F 1G
+P Mode prop
+P Pkg 
+P Lpkg 
+P Cpkg 
+COMP GND GND1 23 2 0 0
+COMP PSWEEP SW1 1 -18 0 0
+P Var n
+P Sweep lin
+P Start 2
+P Stop 3
+P Points 5
+P Values 
+P Var2 
+P Sweep2 lin
+P Start2 
+P Stop2 
+P Points2 3
+P Values2 
+P Jobs 
+COMP LPAR LP1 20 -5 0 0
+P L 1n
+COMP TEXT TXT1 8 -15 0 0
+P Text trimming for serial inductor\n to provide l/4 length
+COMP PORT P3 27 -5 0 1
+P Num 2
+P Z 50
+P Vac auto
+WIRE 12 -5 7 -5
+WIRE 23 -3 23 -4
+WIRE 23 1 23 2
+WIRE 16 -5 18 -5
+WIRE 22 -5 23 -5
+WIRE 23 -5 23 -4
+WIRE 7 -5 5 -5
+WIRE 27 -5 23 -5
+DISPLAY 1 1 0 1 0 1 0 64 592 520 400 DISPLAY 1
+DS 
+TRACE S11
+ENDDISPLAY
+DISPLAY 1 1 0 1 0 1 0 591 591 520 400 DISPLAY 2
+DS 
+TRACE S22
+ENDDISPLAY
+END

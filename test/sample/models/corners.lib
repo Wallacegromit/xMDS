@@ -1,0 +1,11 @@
+* corner library: the same diode model in three process corners.
+* Select one with Model = DCORNER@TYP, DCORNER@SLOW or DCORNER@FAST.
+.lib TYP
+.model DCORNER D(IS=1e-14 N=1.0 RS=2 CJO=1p)
+.endl TYP
+.lib SLOW
+.model DCORNER D(IS=3e-15 N=1.05 RS=4 CJO=1.2p)
+.endl SLOW
+.lib FAST
+.model DCORNER D(IS=3e-14 N=0.98 RS=1 CJO=0.8p)
+.endl FAST

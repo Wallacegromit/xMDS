@@ -1,0 +1,30 @@
+* Generic device models for the xMDS examples (illustrative values,
+* not taken from any manufacturer).
+*
+* Plain models: usable directly by DIODE, NPN, NMOS
+.MODEL GEN_NPN NPN(IS=2e-16 BF=150 VAF=60 RB=8 RE=0.5 RC=4
++ CJE=0.6p CJC=0.3p TF=12p TR=2n)
+.model gen_pnp pnp (is=3e-16 bf=90 vaf=40 cje=0.8p cjc=0.5p tf=20p)
+.model GEN_SCHOTTKY D(IS=5n N=1.05 RS=6 CJO=0.15p VJ=0.4 M=0.3 BV=4)
+.model GEN_NMOS NMOS (LEVEL=1 VTO=0.6 KP=120u LAMBDA=0.03 GAMMA=0.4
++ CGSO=0.3n CGDO=0.3n TOX=10n)
+*
+* Packaged RF transistor: the die (GEN_NPN) with bond-wire inductances
+* and pad capacitances.  Nodes: collector base emitter
+.SUBCKT NPN_PKG C B E
+LC C  ci 1.0n
+LB B  bi 1.2n
+LE E  ei 0.5n
+CCB C B 0.08p
+CBE B E 0.10p
+Q1 ci bi ei QDIE
+.model QDIE NPN(IS=2e-16 BF=150 VAF=60 RB=8 RE=0.5 RC=4
++ CJE=0.6p CJC=0.3p TF=12p TR=2n)
+.ENDS NPN_PKG
+*
+* Four-terminal MOSFET macro with size parameters
+.subckt NMOS4 d g s b params: W=10u L=1u
+M1 d g s b NCORE W={W} L={L}
+RG g g2 1
+.model NCORE NMOS (LEVEL=1 VTO=0.5 KP=150u LAMBDA=0.02)
+.ends

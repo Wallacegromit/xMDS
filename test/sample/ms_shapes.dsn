@@ -1,0 +1,86 @@
+XMDS 1
+TITLE Curve, meander, taper and interdigital capacitor on alumina
+PAGE 6 6 960 440
+COMP MSUB MSUB1 -14 -10 0 0
+P H 0.635mm
+P Er 9.8
+COMP SP SP1 -2 -10 0 0
+P Sweep lin
+P Points 400
+P Start 50M
+P Stop 20G
+COMP PORT P1 -26 2 0 0
+P Num 1
+P Z 50
+P Vac auto
+COMP MCURVE CRV1 -20 2 0 0
+P W 0.6mm
+P Radius 2mm
+P Angle 90
+COMP MEANDER MEA1 -10 4 0 0
+P W 0.6mm
+P L 4mm
+P S 1.3mm
+P N 5
+P Corner miter
+COMP PORT P2 -4 4 0 1
+P Num 2
+P Z 50
+P Vac auto
+COMP TEXT TXT1 4 4 0 0
+P Text 1-2: 90 degree curve (R 2 mm) feeding a meander, 5 runs of 4 mm (33 mm of trace)
+COMP PORT P3 -16 12 0 0
+P Num 3
+P Z 50
+P Vac auto
+COMP MTAPER TAP1 -10 12 0 0
+P W1 0.6mm
+P W2 1.9mm
+P L 10mm
+P Shape exp
+P Nseg 20
+COMP PORT P4 -4 12 0 1
+P Num 4
+P Z 25.8
+P Vac auto
+COMP TEXT TXT2 4 12 0 0
+P Text 3-4: exponential taper 50 to 25.8 ohm, 10 mm (port 4 is 25.8 ohm)
+COMP PORT P5 -16 20 0 0
+P Num 5
+P Z 50
+P Vac auto
+COMP MICAP IDC1 -10 20 0 0
+P W 0.05mm
+P G 0.05mm
+P L 1mm
+P N 10
+COMP PORT P6 -4 20 0 1
+P Num 6
+P Z 50
+P Vac auto
+COMP TEXT TXT3 4 20 0 0
+P Text 5-6: interdigital DC block, 10 fingers of 1 mm
+WIRE -26 2 -22 2
+WIRE -20 4 -12 4
+WIRE -8 4 -4 4
+WIRE -16 12 -12 12
+WIRE -8 12 -4 12
+WIRE -16 20 -12 20
+WIRE -8 20 -4 20
+DISPLAY 0 0 0 2e10 -40 0 0 6 456 360 340 TRANSMISSION
+DS SP1
+TRACE db(S21)
+TRACE db(S43)
+TRACE db(S65)
+ENDDISPLAY
+DISPLAY 0 0 0 2e10 -50 0 0 372 456 360 340 REFLECTION
+DS SP1
+TRACE db(S11)
+TRACE db(S33)
+TRACE db(S55)
+ENDDISPLAY
+DISPLAY 0 0 0 2e10 0 4e-10 0 738 456 360 340 GROUP DELAY
+DS SP1
+TRACE gd(S21)
+ENDDISPLAY
+END

@@ -1,0 +1,143 @@
+xMDS - installation on a new machine
+====================================
+
+xMDS is a single executable, "xmds". The component symbols, the
+parameter help and the netlist rules are compiled into it; nothing else
+has to be installed. It needs, at run time:
+
+  - an X11 display and the Motif library (libXm);
+  - ngspice, the simulator, run in batch mode (tested with ngspice-44);
+  - ASCO, only for optimization (PERFORM > Optimize, F6), tested with
+    ASCO 0.4.11.
+
+
+1. System packages
+------------------
+
+Debian / Ubuntu:
+
+    sudo apt install build-essential libmotif-dev libxt-dev libx11-dev \
+                     xfonts-base ngspice
+
+Red Hat / Rocky / Alma (ngspice from EPEL or built from source, step 2):
+
+    sudo dnf install gcc make motif-devel libXt-devel libX11-devel \
+                     xorg-x11-fonts-misc
+
+xfonts-base / xorg-x11-fonts-misc provide the "misc-fixed" bitmap fonts
+of the interface; without them the labels fall back to another font.
+
+
+2. ngspice
+----------
+
+Check the version with "ngspice -v". Distribution packages may be older
+than 44 (Ubuntu 22.04 has 36); if a sample does not simulate, build
+ngspice-44 from source (https://ngspice.sourceforge.io):
+
+    tar xzf ngspice-44.tar.gz && cd ngspice-44
+    ./configure --with-x=no --enable-xspice --disable-debug
+    make -j && sudo make install          # installs /usr/local/bin/ngspice
+
+
+3. ASCO (optional, for the optimizer)
+-------------------------------------
+
+ASCO is not packaged by the distributions. Build ASCO 0.4.11 from its
+source (https://asco.sourceforge.net), following its README, and copy
+the "asco" executable to a directory of the PATH, e.g. /usr/local/bin.
+Without ASCO everything works except PERFORM > Optimize.
+
+
+4. Build and install xMDS
+-------------------------
+
+Copy the whole xMDS directory to the machine, then:
+
+    cd xMDS/src
+    make                                   # produces ./xmds
+    sudo make install PREFIX=/usr/local/bin
+
+PREFIX is the directory that receives the executable (default ../bin,
+i.e. xMDS/bin). It is installed as xmds-2.3 with a link xmds -> xmds-2.3,
+so several versions can live side by side; an xmds-2.3 already there is
+kept as xmds-2.3.old. You can also run ./xmds from src without installing.
+"make clean" removes the objects and the executable.
+
+
+5. Check the installation
+-------------------------
+
+Without a display (netlist only, then a full simulation through ngspice):
+
+    cd xMDS/test/sample
+    xmds -netlist rc_lowpass.dsn
+    xmds -touchstone lpf_microstrip.dsn /tmp/lpf.s2p DB && head /tmp/lpf.s2p
+    xmds -dxf lpf_microstrip.dsn /tmp/lpf.dxf        # artwork as a DXF file
+
+With the display:
+
+    cd xMDS/test/sample
+    xmds                     # the .dsn files appear as icons on the desktop
+
+Double-click rc_lowpass.dsn and run the simulation (PERFORM > Simulate):
+the response must appear in the DISPLAY window. If xMDS reports that it
+cannot run ngspice, see step 6.
+
+
+6. Configuration
+----------------
+
+xMDS looks for "ngspice" and "asco" on the PATH. Other locations are
+given by two environment variables (put them in ~/.bashrc):
+
+    export XMDS_NGSPICE=/opt/ngspice/bin/ngspice
+    export XMDS_ASCO=/opt/asco/asco
+
+The paths set with SET > ngspice Path and SET > ASCO Path are not saved
+between sessions.
+
+Simulation files are written in $TMPDIR (default /tmp).
+
+Window colours and fonts are X resources of class "XMds"; they can be
+changed in ~/.Xdefaults (then "xrdb -merge ~/.Xdefaults"), e.g.
+
+    XMds*canvas.background:      ivory
+    XMds*desktop.background:     #406080
+    XMds*desktopIcon.background: #406080
+
+Every resource, with its default value, is in doc/XMds.Xdefaults: copy
+the lines to change into ~/.Xdefaults. The manual explains them
+(section "X resources").
+
+The colours of the symbols themselves are fixed in src/schem.c.
+
+
+7. Documentation
+----------------
+
+    doc/xMDS_manual.pdf      user manual (tutorials and reference)
+    doc/xMDS_manual.md       the same in Markdown
+    src/README.md            source overview
+    test/sample/             example designs and Touchstone files
+
+Rebuilding the PDF (doc/manual, "make") needs a TeX Live installation
+with pdflatex; the built PDF is already included.
+
+
+8. Troubleshooting
+------------------
+
+No symbols, no wires, axis labels written "0,5":
+    the machine uses a locale with a decimal comma (LANG=fr_FR.UTF-8,
+    de_DE...). xMDS before version 1.5 read its numbers with that
+    locale; rebuild from the current source, or start the old one with
+    LC_NUMERIC=C xmds.
+
+Labels in an unexpected font:
+    the misc-fixed fonts are missing on the X server (the machine that
+    shows the windows, not always the one that runs xmds): install
+    xfonts-base / xorg-x11-fonts-misc there.
+
+"cannot execute ngspice":
+    ngspice is not on the PATH; set XMDS_NGSPICE (step 6).
