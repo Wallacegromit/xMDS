@@ -1,7 +1,7 @@
 # xMDS User Manual
 
 xMDS is a remake of the HP 85150B Microwave Design System user interface
-built with X11/Motif, using ngspice as its simulator.
+built with X11/Motif, using ngspice/asco as its simulator.
 
 ![screeshot](./screenshot.png)
 
