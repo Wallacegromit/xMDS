@@ -796,7 +796,9 @@ int touchstone_export_main(int argc, char **argv)
     snprintf(dir, sizeof dir, "%s/xmds-ts-XXXXXX", t && *t ? t : "/tmp");
     if (!mkdtemp(dir)) { fprintf(stderr, "xmds: cannot create %s\n", dir); return 1; }
     n = sim_run_batch(dir, err, sizeof err);
-    {
+    if (sim_debug())
+        fprintf(stderr, "xmds: debug: intermediate files kept in %s\n", dir);
+    else {
         char cmd[1300];
         snprintf(cmd, sizeof cmd, "rm -rf '%s'", dir);
         if (system(cmd) != 0) { /* nothing */ }

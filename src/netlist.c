@@ -1133,14 +1133,46 @@ static void snp_fit_model(SBuf *b, const Comp *c, const VFModel *m,
     }
 }
 
+/* the S1P / S2P blocks, and every part whose model is a Touchstone file
+   (parameter Type = s2p). The block is single ended against node 0, so a
+   three pin device gives its base / gate to port 1 and its collector /
+   drain to port 2, and its emitter / source has to be grounded. */
 static int snp_element(SBuf *b, const Comp *c, char *err, int errlen)
 {
     const char *nm = c->def->name, *fn = comp_param(c, "File");
     char path[2100], e2[256], sname[NAMELEN + 4];
     Dataset *ds;
-    int n = c->def->npins, j, k;
+    int n = c->def->npins, j, k, port[MAXPINS], common = -1;
+    int native = !strcmp(nm, "S1P") || !strcmp(nm, "S2P");
 
-    if (strcmp(nm, "S1P") && strcmp(nm, "S2P")) return 0;
+    if (!native && strcmp(comp_model_type(c), "s2p")) return 0;
+    if (n > 2) {                     /* a device: two ports, one ground */
+        int p1 = -1, p2 = -1;
+        for (k = 0; k < n; k++) {
+            const char *pn = c->def->pinname[k];
+            if (!pn || !*pn) continue;
+            if (!strcmp(pn, "B") || !strcmp(pn, "G")) p1 = k;
+            else if (!strcmp(pn, "C") || !strcmp(pn, "D")) p2 = k;
+            else common = k;
+        }
+        if (n != 3 || p1 < 0 || p2 < 0 || common < 0) {
+            if (!err[0]) snprintf(err, errlen, "%s: the S2P model needs "
+                                  "base/gate, collector/drain and a "
+                                  "grounded emitter/source", c->name);
+            return 1;
+        }
+        port[0] = p1;
+        port[1] = p2;
+        n = 2;
+    } else
+        for (k = 0; k < n; k++) port[k] = k;
+    if (common >= 0 && strcmp(pin_node(c, common), "0")) {
+        if (!err[0]) snprintf(err, errlen, "%s: with the S2P model the %s "
+                              "must be connected to ground (it is on %s)",
+                              c->name, c->def->pinname[common],
+                              pin_node(c, common));
+        return 1;
+    }
     if (!*fn) {
         if (!err[0]) snprintf(err, errlen, "%s: no Touchstone file given "
                               "(parameter File)", c->name);
@@ -1157,7 +1189,8 @@ static int snp_element(SBuf *b, const Comp *c, char *err, int errlen)
     }
     if (ds->nports != n || ds->npts < 1) {
         if (!err[0]) snprintf(err, errlen, "%s: %s has %d port(s), %s needs %d",
-                              c->name, fn, ds->nports, nm, n);
+                              c->name, fn, ds->nports,
+                              native ? nm : "an S2P model", n);
         dataset_free(ds);
         return 1;
     }
@@ -1165,8 +1198,10 @@ static int snp_element(SBuf *b, const Comp *c, char *err, int errlen)
     sb_add(b, "* %s: %s, %d port(s), %d points, %g..%g Hz, z0=%g\n", c->name,
            fn, n, ds->npts, ds->re[0][0], ds->re[0][ds->npts - 1], ds->z0);
     {
-        const char *mode = comp_param(c, "Model");
-        const char *os = comp_param(c, "Order");
+        /* only the S1P / S2P blocks choose the model; for the other
+           parts it is automatic (fit with a transient analysis) */
+        const char *mode = native ? comp_param(c, "Model") : "auto";
+        const char *os = native ? comp_param(c, "Order") : "";
         double ov = 0;
         int fit;
         while (isspace((unsigned char)*mode)) mode++;
@@ -1225,19 +1260,20 @@ static int snp_element(SBuf *b, const Comp *c, char *err, int errlen)
     }
     for (k = 0; k < n; k++) {
         sb_add(b, "B%s_g%d 0 %s_y%d I = 2*v(%s)-v(%s_m%d)\n", sname, k + 1,
-               sname, k + 1, pin_node(c, k), sname, k + 1);
+               sname, k + 1, pin_node(c, port[k]), sname, k + 1);
         sb_add(b, "L%s_y%d %s_y%d 0 %.12g\n", sname, k + 1, sname, k + 1,
                1.0 / (2.0 * M_PI * SNP_FREF));
     }
     for (j = 0; j < n; j++) {
-        sb_add(b, "R%s_z%d %s %s_m%d %.10g\n", sname, j + 1, pin_node(c, j),
-               sname, j + 1, ds->z0);
+        sb_add(b, "R%s_z%d %s %s_m%d %.10g\n", sname, j + 1,
+               pin_node(c, port[j]), sname, j + 1, ds->z0);
         sb_add(b, "B%s_b%d %s_m%d 0 V = 0", sname, j + 1, sname, j + 1);
         for (k = 0; k < n; k++) {
             int var = 1 + j * n + k;
             sb_add(b, "\n+ + ");
             snp_table(b, ds, var, 0);
-            sb_add(b, "*(2*v(%s)-v(%s_m%d))", pin_node(c, k), sname, k + 1);
+            sb_add(b, "*(2*v(%s)-v(%s_m%d))", pin_node(c, port[k]), sname,
+                   k + 1);
             sb_add(b, "\n+ + ");
             snp_table(b, ds, var, 1);
             sb_add(b, "*v(%s_y%d)", sname, k + 1);
@@ -1275,14 +1311,22 @@ static void include_once(SBuf *b, const char *path, const char *section)
 static int ext_device(SBuf *b, const Comp *c, char *err, int errlen)
 {
     const char *fn = comp_param(c, "File"), *mn = comp_param(c, "Model");
+    const char *sc = comp_param(c, "Section");
     char path[2100], full[PATH_MAX], e2[300], sname[NAMELEN + 4];
+    char sec[80], pick[140], note[110];
     SpiceEntry ent[256];
     const SpiceEntry *e;
-    int n, k, i;
+    int n, k, i, j;
 
     if (!c->def->modtype || param_index(c->def, "File") < 0) return 0;
     while (isspace((unsigned char)*fn)) fn++;
     if (!*fn) return 0;
+    /* Section: the .lib section of File to pull in; blank = the section
+       the model itself was found in (the behaviour before 2.3d) */
+    while (isspace((unsigned char)*sc)) sc++;
+    strlcpy0(sec, sc, sizeof sec);
+    for (j = (int)strlen(sec); j > 0 && isspace((unsigned char)sec[j - 1]); j--)
+        sec[j - 1] = 0;
     if (!datafile_resolve(fn, path, sizeof path)) {
         if (!err[0]) snprintf(err, errlen, "%s: cannot find model file %s",
                               c->name, fn);
@@ -1294,17 +1338,27 @@ static int ext_device(SBuf *b, const Comp *c, char *err, int errlen)
         if (!err[0]) snprintf(err, errlen, "%s: %s", c->name, e2);
         return 1;
     }
-    k = spicelib_pick(c->def, ent, n, mn, e2, sizeof e2);
+    /* a model of the wanted section wins; NAME@SECTION in Model still
+       says which section the model must come from */
+    if (sec[0] && mn[0] && !strchr(mn, '@')) {
+        snprintf(pick, sizeof pick, "%s@%s", mn, sec);
+        k = spicelib_pick(c->def, ent, n, pick, e2, sizeof e2);
+        if (k < 0) k = spicelib_pick(c->def, ent, n, mn, e2, sizeof e2);
+    } else
+        k = spicelib_pick(c->def, ent, n, mn, e2, sizeof e2);
     if (k < 0) {
         if (!err[0]) snprintf(err, errlen, "%s: %s: %s", c->name, fn, e2);
         return 1;
     }
     e = &ent[k];
+    if (!sec[0]) strlcpy0(sec, e->section, sizeof sec);
+    if (sec[0]) snprintf(note, sizeof note, ", .lib section %s", sec);
+    else note[0] = 0;
     /* one netlist cannot hold two definitions with the same name, e.g.
        the same model from two corners of a .lib file */
     {
         char key[PATH_MAX + 80];
-        snprintf(key, sizeof key, "%s|%s", full, e->section);
+        snprintf(key, sizeof key, "%s|%s", full, sec);
         for (i = used_floor; i < nused; i++)
             if (!strcasecmp(used_name[i], e->name) && strcmp(used_key[i], key)) {
                 if (!err[0]) snprintf(err, errlen, "%s: %s is already used from "
@@ -1319,10 +1373,11 @@ static int ext_device(SBuf *b, const Comp *c, char *err, int errlen)
             nused++;
         }
     }
-    include_once(b, full, e->section);
+    include_once(b, full, sec);
     netlist_spice_name(c, sname, sizeof sname);
     if (strcmp(e->type, "subckt")) {        /* .model: built-in element */
-        sb_add(b, "* %s: model %s (%s) from %s\n", c->name, e->name, e->type, fn);
+        sb_add(b, "* %s: model %s (%s) from %s%s\n", c->name, e->name,
+               e->type, fn, note);
         model_override = e->name;
         expand_template(b, c);
         model_override = NULL;
@@ -1330,8 +1385,8 @@ static int ext_device(SBuf *b, const Comp *c, char *err, int errlen)
     }
     /* .subckt: pins in the order of the symbol (A K / C B E / D G S);
        a 4th MOS node is the bulk, tied to the source */
-    sb_add(b, "* %s: subcircuit %s (%d nodes) from %s\n", c->name, e->name,
-           e->nnodes, fn);
+    sb_add(b, "* %s: subcircuit %s (%d nodes) from %s%s\n", c->name, e->name,
+           e->nnodes, fn, note);
     sb_add(b, "X%s", sname);
     for (i = 0; i < e->nnodes; i++) {
         if (i < c->def->npins) sb_add(b, " %s", pin_node(c, i));
@@ -1345,7 +1400,8 @@ static int ext_device(SBuf *b, const Comp *c, char *err, int errlen)
         const ParamDef *p = &c->def->params[i];
         char list[256], v[VALLEN + 16], *tok, *save = NULL;
         if (p->model || !c->val[i][0] || !strcasecmp(p->name, "File") ||
-            !strcasecmp(p->name, "Model"))
+            !strcasecmp(p->name, "Model") || !strcasecmp(p->name, "Type") ||
+            !strcasecmp(p->name, "Section"))
             continue;
         strlcpy0(list, e->params, sizeof list);
         for (tok = strtok_r(list, " ", &save); tok; tok = strtok_r(NULL, " ", &save))
@@ -1822,7 +1878,9 @@ static void emit_elements(SBuf *b, char *err, int errlen, int top,
     int i;
     for (c = D->comps; c; c = c->next) {
         switch (c->def->kind) {
-        case CK_NORMAL:
+        case CK_NORMAL: {
+            const char *mt = comp_model_type(c);
+            int handled = 0;
             if (c->disabled) {
                 sb_add(b, "* %s deactivated%s\n", c->name,
                        c->disabled == 2 ? " and shorted" : "");
@@ -1830,18 +1888,27 @@ static void emit_elements(SBuf *b, char *err, int errlen, int top,
                 break;
             }
             if (hier_is_sub(c)) { sub_instance(b, c); break; }
-            if (pkg_begin(b, c, err, errlen) < 0) break;
-            if (snp_element(b, c, err, errlen)) ;
-            else if (ext_device(b, c, err, errlen)) ;
-            else if (coupled_part(b, c, err, errlen)) ;
-            else if (c->def->spice) {
-                if (!((!strcmp(c->def->name, "C") ||
-                       !strcmp(c->def->name, "L")) && lossy_lc(b, c)))
-                    expand_template(b, c);
+            if (!strcmp(mt, "spice") && !*comp_param(c, "File")) {
+                if (!err[0]) snprintf(err, errlen, "%s: no SPICE model file "
+                                      "given (parameter File)", c->name);
+                break;
             }
-            else tline(b, c);
+            /* S1P / S2P blocks and the parts with an S2P model; the
+               package does not apply to them */
+            if (snp_element(b, c, err, errlen)) break;
+            if (pkg_begin(b, c, err, errlen) < 0) break;
+            if (!strcmp(mt, "spice")) handled = ext_device(b, c, err, errlen);
+            if (!handled && coupled_part(b, c, err, errlen)) handled = 1;
+            if (!handled) {
+                if (c->def->spice) {
+                    if (!((!strcmp(c->def->name, "C") ||
+                           !strcmp(c->def->name, "L")) && lossy_lc(b, c)))
+                        expand_template(b, c);
+                } else tline(b, c);
+            }
             pkg_comp = NULL;
             break;
+        }
         case CK_PORT: {
             char sn[NAMELEN + 4], z[64];
             const char *vac = comp_param(c, "Vac");
@@ -1871,10 +1938,10 @@ static void emit_elements(SBuf *b, char *err, int errlen, int top,
             break;
         }
     }
-    /* model cards */
+    /* model cards: the built-in model only when it is the model in use */
     for (c = D->comps; c; c = c->next)
         if (c->def->kind == CK_NORMAL && c->def->modtype &&
-            !(param_index(c->def, "File") >= 0 && *comp_param(c, "File")))
+            !strcmp(comp_model_type(c), "int"))
             model_card(b, c);
     /* raw spice and options */
     for (c = D->comps; c; c = c->next) {
@@ -1942,6 +2009,8 @@ char *netlist_generate(const char *rawdir, char *err, int errlen)
     if (nl_has_off) sb_add(&b, ".options rshunt=1e12\n");
     /* control section : OP first, then the rest in schematic order */
     sb_add(&b, ".control\nset filetype=ascii\n");
+    /* OpenMP threads of ngspice (SET > ngspice Threads, XMDS_THREADS) */
+    if (sim_threads() > 0) sb_add(&b, "set num_threads=%d\n", sim_threads());
     for (c = D->comps; c; c = c->next)
         if (comp_active_sim(c) && !strcmp(c->def->name, "OP")) {
             sim_line(&b, c, rawdir);

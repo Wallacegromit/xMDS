@@ -33,6 +33,9 @@ make install    # optional, PREFIX=/usr/local/bin (default ../bin)
 ./xmds -sweep design.dsn       # parameter sweep, report on stdout
 XMDS_NGSPICE=/opt/ngspice/bin/ngspice ./xmds    # choose the simulator
 XMDS_ASCO=/usr/local/bin/asco ./xmds            # choose the optimizer
+XMDS_DEBUG=1 ./xmds design.dsn      # debug mode: keep the intermediate files
+XMDS_CORES=4 ./xmds design.dsn      # 4 ngspice runs in parallel (MC, sweep)
+XMDS_THREADS=4 ./xmds design.dsn    # 4 OpenMP threads per ngspice run
 ```
 
 Design files (`*.dsn`) in the current directory show up as disk icons on
@@ -45,12 +48,12 @@ the desktop; double‑click one to open it.
 | `main.c`    | application shell, command bar, Menu/Components panels, desktop, file ops |
 | `mdi.c`     | MDS‑style internal windows (move, resize, iconify, maximize)  |
 | `schem.c`   | CIRCUIT PAGE editor: placement, wires, selection, drag, undo hooks |
-| `plot.c`    | DISPLAY windows: rectangular, Smith, polar, table, markers, zoom, CSV, goal barriers, Monte Carlo runs |
-| `dialogs.c` | parameter editor, trace/axes dialogs, microstrip calculator, text windows |
-| `complib.c` | component library (symbols, parameters, netlist templates)   |
+| `plot.c`    | DISPLAY windows: rectangular, Smith, polar, table, markers (Min, Max, 3 dB bandwidth, select and drag), the SWR circle of a Smith chart, zoom, CSV, goal barriers, Monte Carlo runs |
+| `dialogs.c` | parameter editor (fields, the *Model* radio buttons of a part, *Browse...* for a data or model file), trace/axes dialogs, microstrip calculator, text windows |
+| `complib.c` | component library (symbols, parameters, netlist templates, the model choice of a part: internal, S2P file, SPICE file) |
 | `symbol.c`  | renderer for the symbol vector language                      |
-| `design.c`  | design database, `.dsn` file format, snapshot undo/redo      |
-| `netlist.c` | connectivity extraction and ngspice deck writer (incl. S1P/S2P blocks, Q losses, discontinuities incl. gap, curve, meander, taper, interdigital capacitor, radial stub, spiral, coupled lines, packages) |
+| `design.c`  | design database, `.dsn` file format, snapshot undo/redo, the model in use of a part (`Type`) and the parameters it shows |
+| `netlist.c` | connectivity extraction and ngspice deck writer (incl. S1P/S2P blocks and the parts whose model is a Touchstone file, Q losses, discontinuities incl. gap, curve, meander, taper, interdigital capacitor, radial stub, spiral, coupled lines, packages) |
 | `sim.c`     | asynchronous ngspice batch run, synchronous run for optimizer trials, ASCII raw‑file reader |
 | `expr.c`    | complex vector expression evaluator for traces               |
 | `units.c`   | engineering‑value parser, formatting, microstrip line, discontinuity (step, bends, tee, gap, open end), coupled lines, spiral inductor and pad formulas |

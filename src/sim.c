@@ -20,6 +20,9 @@ Dataset *datasets;
 
 static char   tmpdir[512];
 static char   ngspice_path[512] = "ngspice";
+static int    debug_on;                 /* keep every temporary file     */
+static int    cores;                    /* parallel ngspice runs, 0 = all */
+static int    threads;                  /* OpenMP threads, 0 = ngspice's  */
 static pid_t  child = -1;
 static int    child_fd = -1;
 static XtInputId input_id;
@@ -30,6 +33,46 @@ const char *sim_tmpdir(void) { return tmpdir; }
 const char *sim_log(void) { return logbuf ? logbuf : ""; }
 const char *sim_ngspice_path(void) { return ngspice_path; }
 int sim_running(void) { return child > 0; }
+int sim_debug(void) { return debug_on; }
+int sim_cores(void) { return cores; }
+int sim_threads(void) { return threads; }
+
+void sim_set_debug(int on) { debug_on = on ? 1 : 0; }
+void sim_set_cores(int n) { cores = n > 0 ? n : 0; }
+void sim_set_threads(int n) { threads = n > 0 ? n : 0; }
+
+/* a positive integer in the environment, 0 when absent or unusable */
+static int env_num(const char *name)
+{
+    const char *s = getenv(name);
+    int n;
+    if (!s || !*s) return 0;
+    n = atoi(s);
+    return n > 0 ? n : 0;
+}
+
+/* XMDS_DEBUG=1 (yes, on, true...) switches the debug mode on */
+static int env_flag(const char *name)
+{
+    const char *s = getenv(name);
+    if (!s || !*s) return 0;
+    if (!strcmp(s, "0") || !strcasecmp(s, "no") || !strcasecmp(s, "off") ||
+        !strcasecmp(s, "false"))
+        return 0;
+    return 1;
+}
+
+/* read the environment: also done for the command line modes, which do
+   not call sim_init() */
+void sim_env_init(void)
+{
+    static int done;
+    if (done) return;
+    done = 1;
+    debug_on = env_flag("XMDS_DEBUG");
+    cores = env_num("XMDS_CORES");
+    threads = env_num("XMDS_THREADS");
+}
 
 void sim_set_ngspice_path(const char *p)
 {
@@ -56,6 +99,7 @@ static void log_clear(void)
 void sim_init(void)
 {
     const char *t = getenv("TMPDIR"), *ng = getenv("XMDS_NGSPICE");
+    sim_env_init();
     if (!t || !*t) t = "/tmp";
     snprintf(tmpdir, sizeof tmpdir, "%s/xmds-XXXXXX", t);
     if (!mkdtemp(tmpdir)) {
@@ -73,6 +117,12 @@ void sim_cleanup(void)
     monte_cleanup();
     if (child > 0) { kill(child, SIGKILL); waitpid(child, NULL, 0); }
     if (!tmpdir[0]) return;
+    /* debug mode: every intermediate file is kept for inspection */
+    if (debug_on) {
+        fprintf(stderr, "xmds: debug mode: temporary files kept in %s\n",
+                tmpdir);
+        return;
+    }
     d = opendir(tmpdir);
     if (d) {
         while ((e = readdir(d))) {
@@ -240,7 +290,9 @@ static void sim_finished(int wstatus)
     Comp *c;
     int nloaded = 0, nmissing = 0;
     char missing[256] = "";
+    char dbg[512] = "";
 
+    if (debug_on) snprintf(dbg, sizeof dbg, "; debug: files in %.450s", tmpdir);
     sim_clear_results();
     for (c = D->comps; c; c = c->next) {
         char fn[1024];
@@ -248,8 +300,11 @@ static void sim_finished(int wstatus)
         if (!comp_active_sim(c)) continue;
         snprintf(fn, sizeof fn, "%s/%s.raw", tmpdir, c->name);
         ds = sim_raw_read(fn, c->name);
-        if (ds) { dataset_append(ds); nloaded++; unlink(fn); }
-        else {
+        if (ds) {
+            dataset_append(ds);
+            nloaded++;
+            if (!debug_on) unlink(fn);      /* debug: keep the raw file */
+        } else {
             nmissing++;
             if (strlen(missing) < 200) {
                 strcat(missing, " ");
@@ -264,14 +319,15 @@ static void sim_finished(int wstatus)
                   "XMDS_NGSPICE environment variable.");
         status("simulation failed");
     } else if (nmissing) {
-        status("simulation finished with errors (missing:%s)", missing);
+        status("simulation finished with errors (missing:%s)%s", missing,
+               dbg);
         textwin_show("log", "SIMULATION LOG", sim_log());
     } else {
         if (netlist_warning[0])
-            status("simulation finished: %d dataset(s); %s", nloaded,
-                   netlist_warning);
+            status("simulation finished: %d dataset(s); %s%s", nloaded,
+                   netlist_warning, dbg);
         else
-            status("simulation finished: %d dataset(s)", nloaded);
+            status("simulation finished: %d dataset(s)%s", nloaded, dbg);
     }
     if (dataset_find("OP1") || nloaded) {
         Dataset *d;

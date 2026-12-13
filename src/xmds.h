@@ -12,7 +12,7 @@
 #include <X11/Intrinsic.h>
 #include <Xm/Xm.h>
 
-#define XMDS_VERSION "2.3"
+#define XMDS_VERSION "2.3d"
 
 #define MAXPINS     16
 #define MAXPARAMS   24
@@ -61,6 +61,10 @@ typedef struct CompDef {
     int         parasitic;  /* simulated, not in the artwork; grey */
     const char *spice;      /* netlist template (see netlist.c)   */
     const char *modtype;    /* .model type or NULL                */
+    /* the models the part can use, as radio buttons in the editor:
+       "int=Internal model|s2p=S2P file|spice=SPICE model";
+       NULL = the built-in model only (see param_choice()) */
+    const char *model_types;
     int         nparams;
     ParamDef    params[MAXPARAMS];
     /* computed */
@@ -76,6 +80,8 @@ void           complib_init(void);
 void           complib_finish_def(CompDef *d);
 const CompDef *complib_find(const char *name);
 int            param_index(const CompDef *d, const char *pname);
+int            param_choice(const CompDef *d);   /* index of the model choice
+                                                     parameter, or -1 */
 
 /* ------------------------------------------------------------------ */
 /* design data                                                        */
@@ -117,6 +123,9 @@ typedef struct Plot {
     int       xlog;
     int       nmark;
     Marker    mark[MAXMARKER];
+    int       msel;                       /* selected marker, -1 none  */
+    int       mdrag;                      /* dragging it with the mouse*/
+    double    swr;                        /* >1: SWR circle, Smith   */
     int       tablescroll;
     /* window geometry (saved) */
     int       gx, gy, gw, gh;
@@ -153,6 +162,8 @@ void     comp_unique_name(Comp *c);
 Comp    *comp_find(const char *name);
 const char *comp_param(const Comp *c, const char *pname);
 void     comp_set_param(Comp *c, const char *pname, const char *val);
+const char *comp_model_type(const Comp *c);   /* int, s2p or spice */
+int      param_visible(const CompDef *d, int i, const char *type);
 void     comp_delete(Comp *c);
 Wire    *wire_new(int x1, int y1, int x2, int y2);
 void     wire_delete(Wire *w);
@@ -225,11 +236,18 @@ typedef struct {
 int vf_fit(const Dataset *ds, int order, VFModel *m, char *err, int errlen);
 
 /* sim.c */
+void     sim_env_init(void);           /* XMDS_DEBUG / XMDS_CORES / XMDS_THREADS */
 void     sim_init(void);
 void     sim_cleanup(void);
 void     sim_run(void);
 void     sim_stop(void);
 int      sim_running(void);
+int      sim_debug(void);              /* 1: keep the temporary files   */
+void     sim_set_debug(int on);
+int      sim_cores(void);              /* parallel ngspice runs, 0 = all */
+void     sim_set_cores(int n);
+int      sim_threads(void);            /* OpenMP threads of ngspice, 0 = default */
+void     sim_set_threads(int n);
 void     sim_clear_results(void);      /* simulated data only  */
 void     sim_clear_all(void);          /* also imported files  */
 void     dataset_append(Dataset *ds);

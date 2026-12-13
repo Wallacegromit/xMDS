@@ -114,6 +114,7 @@ static int comp_lines(const Comp *c, char lines[][VALLEN + NAMELEN + 4], int max
 {
     int n = 0, i;
     CompKind k = c->def->kind;
+    const char *type;
     if (k == CK_GROUND || k == CK_TEXT) return 0;
     if (k == CK_NETLABEL) {
         strlcpy0(lines[n++], comp_param(c, "Net"), VALLEN);
@@ -121,13 +122,15 @@ static int comp_lines(const Comp *c, char lines[][VALLEN + NAMELEN + 4], int max
     }
     strlcpy0(lines[n++], c->name, NAMELEN);
     if (!showparams) return n;
+    type = comp_model_type(c);
     for (i = 0; i < c->def->nparams && n < max; i++) {
         const ParamDef *p = &c->def->params[i];
         int nopins = c->def->npins == 0;
         if (!c->val[i][0]) continue;
         if (!p->vis && (!nopins || k == CK_OPTIM)) continue;
-        /* built-in model parameters do not apply with a model file */
-        if (p->model && c->def->modtype && *comp_param(c, "File")) continue;
+        /* the parameters that do not apply to the model in use, and the
+           built-in model parameters with a model file */
+        if (!param_visible(c->def, i, type)) continue;
         /* PSWEEP: the second variable's lines only when it is used */
         if (k == CK_OPTIM && !strcmp(c->def->name, "PSWEEP") &&
             strlen(p->name) > 1 && p->name[strlen(p->name) - 1] == '2' &&

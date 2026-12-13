@@ -28,6 +28,24 @@
 #define GND_LINES "l 0 0 0 0.6;l -0.8 0.6 0.8 0.6;l -0.5 0.9 0.5 0.9;l -0.2 1.2 0.2 1.2"
 #define SIMBOX(txt) "r -2.5 -1 2.5 1;r -2.3 -0.8 2.3 0.8;t 0 0 c " txt
 
+/* the model source of a part: radio buttons in the parameter editor
+   (CompDef.model_types), and the parameters of each model */
+#define CHOICE_RLC "int=Internal model|s2p=S2P file"
+#define CHOICE_DEV "int=Internal model|s2p=S2P file|spice=SPICE model"
+#define TYPE_RLC   {"Type", "", "the value of the part, or a Touchstone " \
+                    "file", 0, 0}
+#define TYPE_DEV   {"Type", "", "built-in, Touchstone file (S2P) or SPICE " \
+                    "model file", 0, 0}
+#define FILE_SNP   {"File", "", "Touchstone file (.s2p), relative to the " \
+                    "design", 1, 0}
+#define FILE_SPICE {"File", "", "SPICE model file (.model / .subckt), " \
+                    "relative to the design", 1, 0}
+#define MODEL_NAME {"Model", "", "Model or subcircuit name in File " \
+                    "(blank = the only one)", 1, 0}
+#define SECTION_SPICE {"Section", "", ".lib section of File to load, as " \
+                       "in .lib \"File\" Section (blank = the section of " \
+                       "the model); corners: tt ff ss fs sf", 1, 0}
+
 const char *palettes[] = {
     "Lumped", "Sources", "Devices", "T-Lines", "Data", "Simulation", "Misc"
 };
@@ -40,23 +58,38 @@ CompDef complib[] = {
   .symbol = "l -2 0 -1 0 -0.83 -0.4 -0.5 0.4 -0.17 -0.4 0.17 0.4 0.5 -0.4 "
             "0.83 0.4 1 0 2 0",
   .spice = "R%n %1 %2 %{R}",
-  .params = { {"R", "50", "Resistance (Ohm)", 1, 0},
-              {"Pkg", "", "Package: blank (none) | SMD0402 | SMD0603", 1, 0},
-              {"Lpkg", "", "Package series L (H), blank = typical", 0, 0},
-              {"Cpkg", "", "Package parallel C (F), blank = typical", 0, 0} } },
+  .model_types = CHOICE_RLC,
+  .params = { TYPE_RLC,
+              {"R", "50", "Resistance (Ohm)", 1, 0},
+              {"Pkg", "", "Package: blank (none) | SMD0402 | SMD0603",
+               1, 0},
+              {"Lpkg", "", "Package series L (H), blank = typical",
+               0, 0},
+              {"Cpkg", "", "Package parallel C (F), blank = typical",
+               0, 0},
+              FILE_SNP } },
 
 { .name = "C", .descr = "Capacitor", .palette = "Lumped", .prefix = "C",
   .kind = CK_NORMAL, TWO_PIN,
   .symbol = "l -2 0 -0.2 0;l 0.2 0 2 0;l -0.2 -0.7 -0.2 0.7;"
             "l 0.2 -0.7 0.2 0.7",
   .spice = "C%n %1 %2 %{C}",
-  .params = { {"C", "1p", "Capacitance (F)", 1, 0},
-              {"Q", "", "Quality factor, blank = ideal (parallel loss)", 1, 0},
-              {"F", "1G", "Frequency at which Q is given (Hz)", 0, 0},
-              {"Mode", "prop", "Q(f): prop (Q~f) | sqrt (Q~sqrt f) | const", 0, 0},
-              {"Pkg", "", "Package: blank (none) | SMD0402 | SMD0603", 1, 0},
-              {"Lpkg", "", "Package series L (H), blank = typical", 0, 0},
-              {"Cpkg", "", "Package parallel C (F), blank = typical", 0, 0} } },
+  .model_types = CHOICE_RLC,
+  .params = { TYPE_RLC,
+              {"C", "1p", "Capacitance (F)", 1, 0},
+              {"Q", "", "Quality factor, blank = ideal (parallel loss)",
+               1, 0},
+              {"F", "1G", "Frequency at which Q is given (Hz)",
+               0, 0},
+              {"Mode", "prop", "Q(f): prop (Q~f) | sqrt (Q~sqrt f) | const",
+               0, 0},
+              {"Pkg", "", "Package: blank (none) | SMD0402 | SMD0603",
+               1, 0},
+              {"Lpkg", "", "Package series L (H), blank = typical",
+               0, 0},
+              {"Cpkg", "", "Package parallel C (F), blank = typical",
+               0, 0},
+              FILE_SNP } },
 
 { .name = "RPAR", .descr = "Parasitic resistor (simulated, not in the artwork)",
   .palette = "Lumped", .prefix = "RP", .kind = CK_NORMAL, TWO_PIN,
@@ -81,13 +114,22 @@ CompDef complib[] = {
   .symbol = "l -2 0 -1.2 0;a -0.9 0 0.3 180 -180;a -0.3 0 0.3 180 -180;"
             "a 0.3 0 0.3 180 -180;a 0.9 0 0.3 180 -180;l 1.2 0 2 0",
   .spice = "L%n %1 %2 %{L}",
-  .params = { {"L", "1n", "Inductance (H)", 1, 0},
-              {"Q", "", "Quality factor, blank = ideal (series loss)", 1, 0},
-              {"F", "1G", "Frequency at which Q is given (Hz)", 0, 0},
-              {"Mode", "prop", "Q(f): prop (Q~f) | sqrt (Q~sqrt f) | const", 0, 0},
-              {"Pkg", "", "Package: blank (none) | SMD0402 | SMD0603", 1, 0},
-              {"Lpkg", "", "Package series L (H), blank = typical", 0, 0},
-              {"Cpkg", "", "Package parallel C (F), blank = typical", 0, 0} } },
+  .model_types = CHOICE_RLC,
+  .params = { TYPE_RLC,
+              {"L", "1n", "Inductance (H)", 1, 0},
+              {"Q", "", "Quality factor, blank = ideal (series loss)",
+               1, 0},
+              {"F", "1G", "Frequency at which Q is given (Hz)",
+               0, 0},
+              {"Mode", "prop", "Q(f): prop (Q~f) | sqrt (Q~sqrt f) | const",
+               0, 0},
+              {"Pkg", "", "Package: blank (none) | SMD0402 | SMD0603",
+               1, 0},
+              {"Lpkg", "", "Package series L (H), blank = typical",
+               0, 0},
+              {"Cpkg", "", "Package parallel C (F), blank = typical",
+               0, 0},
+              FILE_SNP } },
 
 #define FOUR_PIN .npins = 4, .pins = {{-2,-1},{-2,1},{2,-1},{2,1}}, \
                  .pinname = {"1+","1-","2+","2-"}
@@ -229,12 +271,18 @@ CompDef complib[] = {
   .symbol = "l -2 0 -0.4 0;l 0.4 0 2 0;f -0.4 -0.5 -0.4 0.5 0.4 0;"
             "l 0.4 -0.5 0.4 0.5",
   .spice = "D%n %1 %2 %m area=%{Area}", .modtype = "D",
-  .params = { {"Area", "1", "Area factor", 0, 0},
-              {"File", "", "SPICE model file (.model / .subckt), blank = built-in", 1, 0},
-              {"Model", "", "Model or subcircuit name in File (blank = the only one)", 1, 0},
-              {"Pkg", "", "Package: blank (none) | SOT23 | SOT323", 1, 0},
-              {"Lpkg", "", "Lead inductance (H), blank = typical", 0, 0},
-              {"Cpkg", "", "Lead-to-lead capacitance (F), blank = typical", 0, 0},
+  .model_types = CHOICE_DEV,
+  .params = { TYPE_DEV,
+              {"Area", "1", "Area factor", 0, 0},
+              FILE_SPICE,
+              MODEL_NAME,
+              SECTION_SPICE,
+              {"Pkg", "", "Package: blank (none) | SOT23 | SOT323",
+               1, 0},
+              {"Lpkg", "", "Lead inductance (H), blank = typical",
+               0, 0},
+              {"Cpkg", "", "Lead-to-lead capacitance (F), blank = typical",
+               0, 0},
               {"IS", "1e-14", "Saturation current (A)", 1, 1},
               {"N", "1", "Emission coefficient", 0, 1},
               {"RS", "0", "Series resistance (Ohm)", 0, 1},
@@ -250,12 +298,18 @@ CompDef complib[] = {
             "l -0.4 0.35 1 1.1 1 2;f 0.85 1.02 0.40 1.01 0.59 0.66;"
             "c 0.2 0 1.3",
   .spice = "Q%n %1 %2 %3 %m %{Area}", .modtype = "NPN",
-  .params = { {"Area", "1", "Area factor", 0, 0},
-              {"File", "", "SPICE model file (.model / .subckt), blank = built-in", 1, 0},
-              {"Model", "", "Model or subcircuit name in File (blank = the only one)", 1, 0},
-              {"Pkg", "", "Package: blank (none) | SOT23 | SOT323", 1, 0},
-              {"Lpkg", "", "Lead inductance (H), blank = typical", 0, 0},
-              {"Cpkg", "", "Lead-to-lead capacitance (F), blank = typical", 0, 0},
+  .model_types = CHOICE_DEV,
+  .params = { TYPE_DEV,
+              {"Area", "1", "Area factor", 0, 0},
+              FILE_SPICE,
+              MODEL_NAME,
+              SECTION_SPICE,
+              {"Pkg", "", "Package: blank (none) | SOT23 | SOT323",
+               1, 0},
+              {"Lpkg", "", "Lead inductance (H), blank = typical",
+               0, 0},
+              {"Cpkg", "", "Lead-to-lead capacitance (F), blank = typical",
+               0, 0},
               {"IS", "1e-16", "Saturation current (A)", 0, 1},
               {"BF", "100", "Forward beta", 1, 1},
               {"BR", "1", "Reverse beta", 0, 1},
@@ -274,12 +328,18 @@ CompDef complib[] = {
             "l -0.4 0.35 1 1.1 1 2;f 0.02 0.58 0.28 0.94 0.47 0.59;"
             "c 0.2 0 1.3",
   .spice = "Q%n %1 %2 %3 %m %{Area}", .modtype = "PNP",
-  .params = { {"Area", "1", "Area factor", 0, 0},
-              {"File", "", "SPICE model file (.model / .subckt), blank = built-in", 1, 0},
-              {"Model", "", "Model or subcircuit name in File (blank = the only one)", 1, 0},
-              {"Pkg", "", "Package: blank (none) | SOT23 | SOT323", 1, 0},
-              {"Lpkg", "", "Lead inductance (H), blank = typical", 0, 0},
-              {"Cpkg", "", "Lead-to-lead capacitance (F), blank = typical", 0, 0},
+  .model_types = CHOICE_DEV,
+  .params = { TYPE_DEV,
+              {"Area", "1", "Area factor", 0, 0},
+              FILE_SPICE,
+              MODEL_NAME,
+              SECTION_SPICE,
+              {"Pkg", "", "Package: blank (none) | SOT23 | SOT323",
+               1, 0},
+              {"Lpkg", "", "Lead inductance (H), blank = typical",
+               0, 0},
+              {"Cpkg", "", "Lead-to-lead capacitance (F), blank = typical",
+               0, 0},
               {"IS", "1e-16", "Saturation current (A)", 0, 1},
               {"BF", "100", "Forward beta", 1, 1},
               {"BR", "1", "Reverse beta", 0, 1},
@@ -299,13 +359,19 @@ CompDef complib[] = {
             "l -0.3 0.6 1 0.6 1 2;l -0.3 0 1 0 1 0.6;"
             "f -0.3 0 0.15 -0.2 0.15 0.2",
   .spice = "M%n %1 %2 %3 %3 %m W=%{W} L=%{L}", .modtype = "NMOS",
-  .params = { {"W", "10u", "Channel width (m)", 1, 0},
+  .model_types = CHOICE_DEV,
+  .params = { TYPE_DEV,
+              {"W", "10u", "Channel width (m)", 1, 0},
               {"L", "1u", "Channel length (m)", 1, 0},
-              {"File", "", "SPICE model file (.model / .subckt), blank = built-in", 1, 0},
-              {"Model", "", "Model or subcircuit name in File (blank = the only one)", 1, 0},
-              {"Pkg", "", "Package: blank (none) | SOT23 | SOT323", 1, 0},
-              {"Lpkg", "", "Lead inductance (H), blank = typical", 0, 0},
-              {"Cpkg", "", "Lead-to-lead capacitance (F), blank = typical", 0, 0},
+              FILE_SPICE,
+              MODEL_NAME,
+              SECTION_SPICE,
+              {"Pkg", "", "Package: blank (none) | SOT23 | SOT323",
+               1, 0},
+              {"Lpkg", "", "Lead inductance (H), blank = typical",
+               0, 0},
+              {"Cpkg", "", "Lead-to-lead capacitance (F), blank = typical",
+               0, 0},
               {"LEVEL", "1", "Model level", 0, 1},
               {"VTO", "0.7", "Threshold voltage (V)", 0, 1},
               {"KP", "100u", "Transconductance (A/V^2)", 0, 1},
@@ -322,13 +388,19 @@ CompDef complib[] = {
             "l -0.3 0.6 1 0.6 1 2;l -0.3 0 1 0 1 0.6;"
             "f 0.3 0 -0.15 -0.2 -0.15 0.2",
   .spice = "M%n %1 %2 %3 %3 %m W=%{W} L=%{L}", .modtype = "PMOS",
-  .params = { {"W", "20u", "Channel width (m)", 1, 0},
+  .model_types = CHOICE_DEV,
+  .params = { TYPE_DEV,
+              {"W", "20u", "Channel width (m)", 1, 0},
               {"L", "1u", "Channel length (m)", 1, 0},
-              {"File", "", "SPICE model file (.model / .subckt), blank = built-in", 1, 0},
-              {"Model", "", "Model or subcircuit name in File (blank = the only one)", 1, 0},
-              {"Pkg", "", "Package: blank (none) | SOT23 | SOT323", 1, 0},
-              {"Lpkg", "", "Lead inductance (H), blank = typical", 0, 0},
-              {"Cpkg", "", "Lead-to-lead capacitance (F), blank = typical", 0, 0},
+              FILE_SPICE,
+              MODEL_NAME,
+              SECTION_SPICE,
+              {"Pkg", "", "Package: blank (none) | SOT23 | SOT323",
+               1, 0},
+              {"Lpkg", "", "Lead inductance (H), blank = typical",
+               0, 0},
+              {"Cpkg", "", "Lead-to-lead capacitance (F), blank = typical",
+               0, 0},
               {"LEVEL", "1", "Model level", 0, 1},
               {"VTO", "-0.7", "Threshold voltage (V)", 0, 1},
               {"KP", "50u", "Transconductance (A/V^2)", 0, 1},
@@ -343,12 +415,18 @@ CompDef complib[] = {
   .symbol = "l -2 0 -0.3 0;l -0.3 -0.8 -0.3 0.8;l -0.3 -0.6 1 -0.6 1 -2;"
             "l -0.3 0.6 1 0.6 1 2;f -0.3 0 -0.8 -0.22 -0.8 0.22",
   .spice = "Z%n %1 %2 %3 %m %{Area}", .modtype = "NMF",
-  .params = { {"Area", "1", "Area factor", 0, 0},
-              {"File", "", "SPICE model file (.model / .subckt), blank = built-in", 1, 0},
-              {"Model", "", "Model or subcircuit name in File (blank = the only one)", 1, 0},
-              {"Pkg", "", "Package: blank (none) | SOT23 | SOT323", 1, 0},
-              {"Lpkg", "", "Lead inductance (H), blank = typical", 0, 0},
-              {"Cpkg", "", "Lead-to-lead capacitance (F), blank = typical", 0, 0},
+  .model_types = CHOICE_DEV,
+  .params = { TYPE_DEV,
+              {"Area", "1", "Area factor", 0, 0},
+              FILE_SPICE,
+              MODEL_NAME,
+              SECTION_SPICE,
+              {"Pkg", "", "Package: blank (none) | SOT23 | SOT323",
+               1, 0},
+              {"Lpkg", "", "Lead inductance (H), blank = typical",
+               0, 0},
+              {"Cpkg", "", "Lead-to-lead capacitance (F), blank = typical",
+               0, 0},
               {"VTO", "-1.5", "Pinch-off voltage (V)", 1, 1},
               {"BETA", "0.05", "Transconductance (A/V^2)", 1, 1},
               {"B", "0.3", "Doping tail parameter (1/V)", 0, 1},
@@ -625,7 +703,7 @@ CompDef complib[] = {
               {"Stop2", "", "Last value of Var2", 1, 0},
               {"Points2", "3", "Number of values of Var2", 1, 0},
               {"Values2", "", "list: the values of Var2", 1, 0},
-              {"Jobs", "", "Parallel ngspice runs (blank = number of processors, max 16)", 0, 0} } },
+              {"Jobs", "", "Parallel ngspice runs (blank = the ngspice cores, XMDS_CORES; else the processors, max 16)", 0, 0} } },
 
 { .name = "MONTE", .descr = "Monte Carlo analysis", .palette = "Simulation",
   .prefix = "MC", .kind = CK_OPTIM, .npins = 0,
@@ -641,7 +719,7 @@ CompDef complib[] = {
               {"Var8", "", "name tol [gauss|unif]", 1, 0},
               {"Dist", "gauss", "Default distribution: gauss (sigma = tol/3, within +-tol) or unif", 0, 0},
               {"Seed", "1", "Random seed (same seed, same draws)", 0, 0},
-              {"Jobs", "", "Parallel ngspice runs (blank = number of processors, max 16)", 0, 0} } },
+              {"Jobs", "", "Parallel ngspice runs (blank = the ngspice cores, XMDS_CORES; else the processors, max 16)", 0, 0} } },
 
 { .name = "GOAL", .descr = "Optimization goal", .palette = "Simulation",
   .prefix = "GOAL", .kind = CK_OPTIM, .npins = 0,
@@ -731,4 +809,12 @@ int param_index(const CompDef *d, const char *pname)
     for (i = 0; i < d->nparams; i++)
         if (!strcasecmp(d->params[i].name, pname)) return i;
     return -1;
+}
+
+/* the parameter shown as radio buttons in the editor (the model source),
+   -1 when the part has no choice */
+int param_choice(const CompDef *d)
+{
+    if (!d->model_types || !*d->model_types) return -1;
+    return param_index(d, "Type");
 }

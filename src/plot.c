@@ -11,6 +11,7 @@
 #include <Xm/RowColumn.h>
 #include <Xm/PushB.h>
 #include <Xm/PushBG.h>
+#include <Xm/SeparatoG.h>
 #include <Xm/DrawingA.h>
 #include "xmds.h"
 
@@ -462,6 +463,22 @@ static int draw_legend(Plot *p, TData *t, int nt, int x, int y)
     return nt;
 }
 
+/* pixel position of the data point of a marker, 0 when it has none */
+static int marker_xy(Plot *p, TData *t, int k, int idx, int *x, int *y)
+{
+    TData *d;
+    if (k < 0 || k >= p->ntrace) return 0;
+    d = &t[k];
+    if (!d->ok || idx < 0 || idx >= d->n) return 0;
+    if (p->type == PT_RECT) {
+        *x = tx(p, d->x[idx]);
+        *y = ty(p, yval(d, idx));
+    } else
+        gpt(p, d->y.re[idx], d->y.im[idx],
+            p->type == PT_SMITH ? 1.0 : p->cy1, x, y);
+    return 1;
+}
+
 static void draw_markers_readout(Plot *p, TData *t, int smith)
 {
     Display *dpy = XtDisplay(p->canvas);
@@ -474,14 +491,11 @@ static void draw_markers_readout(Plot *p, TData *t, int smith)
         if (m->trace < 0 || m->trace >= p->ntrace) continue;
         d = &t[m->trace];
         if (!d->ok || m->idx < 0 || m->idx >= d->n) continue;
-        if (p->type == PT_RECT) {
-            px = tx(p, d->x[m->idx]);
-            py = ty(p, yval(d, m->idx));
-        } else {
-            double rmax = smith ? 1.0 : p->cy1;
-            gpt(p, d->y.re[m->idx], d->y.im[m->idx], rmax, &px, &py);
-        }
+        if (!marker_xy(p, t, m->trace, m->idx, &px, &py)) continue;
         XSetForeground(dpy, pgc, color("black"));
+        if (i == p->msel)                    /* the selected marker */
+            XDrawArc(dpy, p->pix, pgc, px - 11, py - 16, 22, 22, 0,
+                     360 * 64);
         {
             XPoint tri[4];
             tri[0].x = px; tri[0].y = py;
@@ -498,8 +512,10 @@ static void draw_markers_readout(Plot *p, TData *t, int smith)
             double dr = 1 - gr, di = -gi, dd = dr * dr + di * di;
             double zr = dd ? 50 * ((1 + gr) * dr + gi * di) / dd : 1e99;
             double zi = dd ? 50 * (gi * dr - (1 + gr) * di) / dd : 0;
-            snprintf(ys, sizeof ys, "%.3f/%.1fdeg Z=%.2f%+.2fj",
-                     hypot(gr, gi), atan2(gi, gr) * 180 / M_PI, zr, zi);
+            double mg = hypot(gr, gi);
+            double swr = mg < 1 ? (1 + mg) / (1 - mg) : 999;
+            snprintf(ys, sizeof ys, "%.3f/%.1fdeg SWR %.2f Z=%.2f%+.2fj",
+                     mg, atan2(gi, gr) * 180 / M_PI, swr, zr, zi);
         } else if (p->type == PT_POLAR) {
             snprintf(ys, sizeof ys, "%.4g / %.2f deg",
                      hypot(d->y.re[m->idx], d->y.im[m->idx]),
@@ -967,6 +983,33 @@ static void draw_circular(Plot *p, TData *t, int nt, int smith)
             snprintf(buf, sizeof buf, "%g", rv[k]);
             dstr(p, x + 2, y + 12, buf, 0);
         }
+        /* the constant SWR circle, MARKER > SWR circle... */
+        if (p->swr >= 1) {
+            int r = (int)lrint((p->swr - 1) / (p->swr + 1) * s / 2.0);
+            unsigned long swrc = color("#8000c0");
+            XSetForeground(dpy, pgc, swrc);
+            XSetLineAttributes(dpy, pgc, 1, LineOnOffDash, CapRound, JoinRound);
+            XDrawArc(dpy, p->pix, pgc, cx - r, cy - r, 2 * r, 2 * r, 0, 360 * 64);
+            XSetLineAttributes(dpy, pgc, 1, LineSolid, CapRound, JoinRound);
+            /* its label, on the background, above the circle */
+            {
+                XFontStruct *fs = font_get(12);
+                int w, lx, ly;
+                Pixel bg;
+                snprintf(buf, sizeof buf, "SWR %g", p->swr);
+                w = XTextWidth(fs, buf, (int)strlen(buf));
+                lx = cx - w / 2;
+                ly = cy - r - 5;
+                if (ly - fs->ascent < p->py0) ly = cy - r + 12 + fs->ascent;
+                XtVaGetValues(p->canvas, XmNbackground, &bg, NULL);
+                XSetForeground(dpy, pgc, bg);
+                XFillRectangle(dpy, p->pix, pgc, lx - 2, ly - fs->ascent,
+                               w + 4, fs->ascent + fs->descent);
+                XSetForeground(dpy, pgc, swrc);
+                dstr(p, lx, ly, buf, 0);
+                XSetForeground(dpy, pgc, color("black"));
+            }
+        }
     }
     /* Monte Carlo runs */
     XSetLineAttributes(dpy, pgc, 1, LineSolid, CapRound, JoinRound);
@@ -1162,6 +1205,21 @@ void plots_redraw_all(void)
 /* ------------------------------------------------------------------ */
 /* interaction                                                        */
 /* ------------------------------------------------------------------ */
+/* one more marker, the oldest is dropped when they are full          */
+static void marker_put(Plot *p, int k, int i)
+{
+    if (p->nmark == MAXMARKER) {
+        memmove(p->mark, p->mark + 1, (MAXMARKER - 1) * sizeof(Marker));
+        p->nmark--;
+        if (p->msel >= 0) p->msel--;       /* the selection follows the
+                                              markers; -1 when the one
+                                              it pointed at was dropped */
+    }
+    p->mark[p->nmark].trace = k;
+    p->mark[p->nmark].idx = i;
+    p->nmark++;
+}
+
 static void add_marker(Plot *p, int mx, int my)
 {
     TData t[MAXTRACE];
@@ -1187,15 +1245,239 @@ static void add_marker(Plot *p, int mx, int my)
     }
     for (k = 0; k < p->ntrace; k++) tdata_free(&t[k]);
     if (bt < 0) return;
-    if (p->nmark == MAXMARKER) {
-        memmove(p->mark, p->mark + 1, (MAXMARKER - 1) * sizeof(Marker));
-        p->nmark--;
-    }
-    p->mark[p->nmark].trace = bt;
-    p->mark[p->nmark].idx = bi;
-    p->nmark++;
+    marker_put(p, bt, bi);
+    p->msel = -1;                   /* the selection is what was picked up,
+                                       not what was just added */
     plot_redraw(p);
 }
+
+/* the marker under the pointer, -1: none (within 12 px of it) */
+static int marker_at(Plot *p, int mx, int my)
+{
+    TData t[MAXTRACE];
+    int k, i, best = -1;
+    double bd = 12.0 * 12.0;
+
+    if (p->type == PT_TABLE || !p->nmark || !p->ntrace) return -1;
+    for (k = 0; k < p->ntrace; k++) tdata_eval(p, p->trace[k], &t[k]);
+    for (i = 0; i < p->nmark; i++) {
+        int x, y;
+        double d;
+        if (!marker_xy(p, t, p->mark[i].trace, p->mark[i].idx, &x, &y))
+            continue;
+        d = (double)(x - mx) * (x - mx) + (double)(y - my) * (y - my);
+        if (d < bd) { bd = d; best = i; }
+    }
+    for (k = 0; k < p->ntrace; k++) tdata_free(&t[k]);
+    return best;
+}
+
+/* drag the selected marker to the nearest point of its own trace */
+static void move_marker(Plot *p, int mx, int my)
+{
+    TData t;
+    int k, i, bi = -1;
+    double bd = 1e18;
+
+    if (p->msel < 0 || p->msel >= p->nmark) return;
+    k = p->mark[p->msel].trace;
+    if (k < 0 || k >= p->ntrace) return;
+    tdata_eval(p, p->trace[k], &t);
+    if (t.ok)
+        for (i = 0; i < t.n; i++) {
+            int x, y;
+            double d;
+            if (p->type == PT_RECT) {
+                double yv = yval(&t, i);
+                if (!isfinite(yv)) continue;
+                x = tx(p, t.x[i]);
+                y = ty(p, yv);
+            } else
+                gpt(p, t.y.re[i], t.y.im[i],
+                    p->type == PT_SMITH ? 1.0 : p->cy1, &x, &y);
+            d = (double)(x - mx) * (x - mx) + (double)(y - my) * (y - my);
+            if (d < bd) { bd = d; bi = i; }
+        }
+    tdata_free(&t);
+    if (bi >= 0 && bi != p->mark[p->msel].idx) {
+        p->mark[p->msel].idx = bi;
+        plot_redraw(p);
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* marker functions: Min, Max, 3 dB bandwidth                          */
+/* ------------------------------------------------------------------ */
+static int ci_substr(const char *s, const char *sub)
+{
+    size_t n = strlen(sub);
+    for (; *s; s++)
+        if (!strncasecmp(s, sub, n)) return 1;
+    return 0;
+}
+
+/* the level of a sample in dB: a trace of magnitudes (Smith, polar) is
+   converted, db(...) and log10(...) traces are already levels, anything
+   else is a linear value */
+static double level_db(const TData *t, const char *expr, int i)
+{
+    double v;
+    if (!t->ok || i < 0 || i >= t->n) return NAN;
+    if (t->y.iscomplex) {
+        v = hypot(t->y.re[i], t->y.im[i]);
+        return v > 0 ? 20 * log10(v) : NAN;
+    }
+    v = t->y.re[i];
+    while (isspace((unsigned char)*expr)) expr++;
+    if (!strncasecmp(expr, "db(", 3) || ci_substr(expr, "log10")) return v;
+    return v > 0 ? 20 * log10(v) : NAN;
+}
+
+/* the trace the marker functions work on: the one of the last marker,
+   else the first trace of the display */
+static int marker_trace(const Plot *p)
+{
+    int k = p->nmark ? p->mark[p->nmark - 1].trace : 0;
+    return (k >= 0 && k < p->ntrace) ? k : 0;
+}
+
+static void marker_action(Plot *p, const char *act)
+{
+    TData t;
+    int k, i, best = -1;
+    const char *expr;
+    char xs[48];
+
+    if (p->type == PT_TABLE) { status("markers: not on a table"); return; }
+    if (!p->ntrace) { status("no trace in this display"); return; }
+    k = marker_trace(p);
+    tdata_eval(p, p->trace[k], &t);
+    if (!t.ok || t.n < 1) {
+        status("%s", t.err[0] ? t.err : "no data");
+        tdata_free(&t);
+        return;
+    }
+    pick_dataset(p, t.label, &expr);
+
+    if (!strcmp(act, "min") || !strcmp(act, "max")) {
+        int wantmax = act[1] == 'a';
+        double bv = wantmax ? -HUGE_VAL : HUGE_VAL, v;
+        for (i = 0; i < t.n; i++) {
+            v = yval(&t, i);
+            if (!isfinite(v)) continue;
+            if (p->type == PT_RECT) {          /* of the part in view */
+                int px = tx(p, t.x[i]);
+                if (px < p->px0 || px > p->px1) continue;
+            }
+            if ((wantmax && v > bv) || (!wantmax && v < bv)) { bv = v; best = i; }
+        }
+        if (best < 0) {
+            status("no %s in the trace", wantmax ? "maximum" : "minimum");
+            tdata_free(&t);
+            return;
+        }
+        marker_put(p, k, best);
+        if (bv == 0) bv = 0;               /* no "-0" in the message */
+        fmt_eng(t.x[best], scale_unit(scale_name(&t)), xs, sizeof xs);
+        status("%s %s: %.6g", wantmax ? "max" : "min", xs, bv);
+        plot_redraw(p);
+        tdata_free(&t);
+        return;
+    }
+
+    if (!strcmp(act, "bw")) {
+        int imax = -1, li = -1, ri = -1, refi = -1;
+        double peak = -HUGE_VAL, ref, target, v;
+        char a[48], b[48], c[48], msg[256];
+        const char *u = scale_unit(scale_name(&t));
+
+        for (i = 0; i < t.n; i++) {
+            v = level_db(&t, expr, i);
+            if (isfinite(v) && v > peak) { peak = v; imax = i; }
+        }
+        if (imax < 0) {
+            status("%s: no level to measure a bandwidth from", t.label);
+            tdata_free(&t);
+            return;
+        }
+        /* the reference: the last marker on this trace, else the peak */
+        for (i = p->nmark - 1; i >= 0; i--)
+            if (p->mark[i].trace == k) { refi = p->mark[i].idx; break; }
+        if (refi < 0) refi = imax;
+        ref = level_db(&t, expr, refi);
+        if (!isfinite(ref)) { refi = imax; ref = peak; }
+        if (ref == 0) ref = 0;             /* no "-0 dB" in the message */
+        target = ref - 3;
+        /* out from the reference to the two points 3 dB below it */
+        for (i = refi; i > 0 && level_db(&t, expr, i - 1) > target; i--)
+            ;
+        if (i > 0) li = i - 1;
+        for (i = refi; i < t.n - 1 && level_db(&t, expr, i + 1) > target; i++)
+            ;
+        if (i < t.n - 1) ri = i + 1;
+        if (li < 0 && ri < 0) {
+            status("3 dB from %.4g dB: the trace stays above it", ref);
+            tdata_free(&t);
+            return;
+        }
+        if (li >= 0) marker_put(p, k, li);
+        if (ri >= 0) marker_put(p, k, ri);
+        fmt_eng(li >= 0 ? t.x[li] : 0, u, a, sizeof a);
+        fmt_eng(ri >= 0 ? t.x[ri] : 0, u, b, sizeof b);
+        if (li >= 0 && ri >= 0) fmt_eng(t.x[ri] - t.x[li], u, c, sizeof c);
+        snprintf(msg, sizeof msg, "3 dB from %.4g dB: %s .. %s%s%s", ref,
+                 li >= 0 ? a : "not reached", ri >= 0 ? b : "not reached",
+                 (li >= 0 && ri >= 0) ? ", bandwidth " : "",
+                 (li >= 0 && ri >= 0) ? c : "");
+        status("%s", msg);
+        plot_redraw(p);
+        tdata_free(&t);
+        return;
+    }
+    tdata_free(&t);
+}
+
+/* MARKER > SWR circle ... : the value of the circle on a Smith chart */
+static int plot_is_open(Plot *p)
+{
+    Plot *o;
+    for (o = D->plots; o; o = o->next)
+        if (o == p) return 1;
+    return 0;
+}
+
+static void swr_set(const char *s, void *data)
+{
+    Plot *p = data;
+    double v = 0;
+    if (!p || !plot_is_open(p)) return;
+    while (isspace((unsigned char)*s)) s++;
+    if (*s && !parse_value(s, &v)) {
+        status("SWR circle: cannot read \"%s\"", s);
+        return;
+    }
+    if (v < 0 || v > 999 || (v > 0 && v < 1)) {
+        status("SWR circle: enter a value of 1 or more (0 removes it)");
+        return;
+    }
+    p->swr = v;
+    if (v > 1 && p->type != PT_SMITH)
+        status("SWR %g circle set: switch this display to SMITH to draw it", v);
+    else if (v > 1)
+        status("SWR %g circle", v);
+    else
+        status("SWR circle removed");
+    D->modified = 1;
+    plot_redraw(p);
+}
+
+static void swr_prompt(Plot *p)
+{
+    char buf[32];
+    snprintf(buf, sizeof buf, "%g", p->swr >= 1 ? p->swr : 2.0);
+    dlg_prompt("SWR CIRCLE", "Voltage standing wave ratio:", buf, swr_set, p);
+}
+
 
 static Time plot_last_click;
 static Plot *plot_last_plot;
@@ -1218,7 +1500,11 @@ static void canvas_event(Widget w, XtPointer cd, XEvent *ev, Boolean *cont)
             return;
         }
         if (ev->xbutton.button == 3) {
-            if (p->nmark) { p->nmark--; plot_redraw(p); }
+            if (p->nmark) {
+                p->nmark--;
+                if (p->msel >= p->nmark) p->msel = -1;
+                plot_redraw(p);
+            }
             return;
         }
         if (ev->xbutton.button != 1) return;
@@ -1234,6 +1520,15 @@ static void canvas_event(Widget w, XtPointer cd, XEvent *ev, Boolean *cont)
         plot_last_plot = p;
         plot_last_x = ev->xbutton.x;
         plot_last_y = ev->xbutton.y;
+        if (p->type != PT_TABLE) {          /* pick up a marker to drag it */
+            int m = marker_at(p, ev->xbutton.x, ev->xbutton.y);
+            if (m >= 0) {
+                p->msel = m;
+                p->mdrag = 1;
+                plot_redraw(p);
+                break;
+            }
+        }
         if (p->type == PT_RECT) {
             p->rb_active = 1;
             p->rbx0 = p->rbx1 = ev->xbutton.x;
@@ -1242,7 +1537,9 @@ static void canvas_event(Widget w, XtPointer cd, XEvent *ev, Boolean *cont)
             add_marker(p, ev->xbutton.x, ev->xbutton.y);
         break;
     case MotionNotify:
-        if (p->rb_active) {
+        if (p->mdrag)
+            move_marker(p, ev->xmotion.x, ev->xmotion.y);
+        else if (p->rb_active) {
             p->rbx1 = ev->xmotion.x;
             p->rby1 = ev->xmotion.y;
             plot_redraw(p);
@@ -1258,7 +1555,9 @@ static void canvas_event(Widget w, XtPointer cd, XEvent *ev, Boolean *cont)
         }
         break;
     case ButtonRelease:
-        if (ev->xbutton.button != 1 || !p->rb_active) break;
+        if (ev->xbutton.button != 1) break;
+        if (p->mdrag) { p->mdrag = 0; break; }
+        if (!p->rb_active) break;
         p->rb_active = 0;
         if (abs(p->rbx1 - p->rbx0) > 6 && abs(p->rby1 - p->rby0) > 6) {
             double x0 = inv_tx(p, p->rbx0), x1 = inv_tx(p, p->rbx1);
@@ -1316,8 +1615,16 @@ static void btn_cb(Widget w, XtPointer cd, XtPointer cb)
     if (!strcmp(a, "traces")) dlg_traces(p);
     else if (!strcmp(a, "axes")) dlg_axes(p);
     else if (!strcmp(a, "auto")) { p->autoscale = 1; p->tablescroll = 0; plot_redraw(p); }
-    else if (!strcmp(a, "clrmk")) { p->nmark = 0; plot_redraw(p); }
+    else if (!strcmp(a, "clrmk")) {
+        p->nmark = 0;
+        p->msel = -1;
+        p->mdrag = 0;
+        plot_redraw(p);
+    }
     else if (!strcmp(a, "csv")) plot_csv_dialog(p);
+    else if (!strcmp(a, "min") || !strcmp(a, "max") || !strcmp(a, "bw"))
+        marker_action(p, a);
+    else if (!strcmp(a, "swr")) swr_prompt(p);
 }
 
 static void type_cb(Widget w, XtPointer cd, XtPointer cb)
@@ -1327,6 +1634,8 @@ static void type_cb(Widget w, XtPointer cd, XtPointer cb)
     XtVaGetValues(w, XmNuserData, &p, NULL);
     p->type = (PlotType)(long)cd;
     p->nmark = 0;
+    p->msel = -1;
+    p->mdrag = 0;
     D->modified = 1;
     plot_redraw(p);
 }
@@ -1358,6 +1667,44 @@ static Widget pbutton(Widget parent, const char *label, const char *act, Plot *p
                                        label, (int)strlen(label) + 1, NULL);
     XtAddCallback(b, XmNactivateCallback, btn_cb, (XtPointer)act);
     return b;
+}
+
+/* the MARKER menu of a display, posted by its button like the command bar */
+static void mk_post(Widget w, XtPointer cd, XtPointer cb)
+{
+    (void)cb;
+    popup_menu_at_widget((Widget)cd, w);
+}
+
+static void plot_marker_menu(Widget parent, Plot *p)
+{
+    static const char *lab[7] = { "Min", "Max", "3 dB bandwidth", NULL,
+                                  "SWR circle...", NULL, "Clear markers" };
+    static const char *act[7] = { "min", "max", "bw", NULL, "swr", NULL,
+                                  "clrmk" };
+    Widget b, pull;
+    int i;
+
+    b = XtVaCreateManagedWidget("plotButton", xmPushButtonWidgetClass, parent,
+                                XmNuserData, p, XmNtraversalOn, False,
+                                XtVaTypedArg, XmNlabelString, XmRString,
+                                "MARKER", 7, NULL);
+    pull = XmCreatePopupMenu(b, "mkMenu", NULL, 0);
+    XtVaSetValues(pull, XmNpopupEnabled, XmPOPUP_DISABLED, NULL);
+    for (i = 0; i < 7; i++) {
+        Widget it;
+        if (!lab[i]) {
+            XtVaCreateManagedWidget("mkSep", xmSeparatorGadgetClass, pull,
+                                    NULL);
+            continue;
+        }
+        it = XtVaCreateManagedWidget("mkItem", xmPushButtonGadgetClass, pull,
+                                     XtVaTypedArg, XmNlabelString, XmRString,
+                                     lab[i], (int)strlen(lab[i]) + 1,
+                                     XmNuserData, p, NULL);
+        XtAddCallback(it, XmNactivateCallback, btn_cb, (XtPointer)act[i]);
+    }
+    XtAddCallback(b, XmNactivateCallback, mk_post, pull);
 }
 
 static void plot_title(Plot *p, char *title, int n)
@@ -1405,6 +1752,7 @@ void plot_open(Plot *p)
     pbutton(rc, "AXES", "axes", p);
     pbutton(rc, "AUTO", "auto", p);
     pbutton(rc, "CLR MKR", "clrmk", p);
+    plot_marker_menu(rc, p);
     pbutton(rc, "CSV", "csv", p);
     pull = XmCreatePulldownMenu(rc, "typePull", NULL, 0);
     for (i = 0; i < 4; i++) {

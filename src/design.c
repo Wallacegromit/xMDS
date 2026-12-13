@@ -124,6 +124,45 @@ void comp_set_param(Comp *c, const char *pname, const char *val)
     if (i >= 0) strlcpy0(c->val[i], val, VALLEN);
 }
 
+/* the model of a component: "int" (the built-in model), "s2p" (a
+   Touchstone file) or "spice" (an external SPICE model file).
+   The parameter Type says it; a device with a File and no Type (a
+   design made before 2.3b) keeps using the external model, and an
+   S1P / S2P block is always a Touchstone model. */
+const char *comp_model_type(const Comp *c)
+{
+    const char *t = comp_param(c, "Type");
+
+    if (!strcmp(c->def->name, "S1P") || !strcmp(c->def->name, "S2P"))
+        return "s2p";
+    while (isspace((unsigned char)*t)) t++;
+    if (!strcasecmp(t, "s2p")) return "s2p";
+    if (!strcasecmp(t, "spice")) return "spice";
+    if (!strcasecmp(t, "int")) return "int";
+    return c->def->modtype && *comp_param(c, "File") ? "spice" : "int";
+}
+
+/* is parameter i of d used with this model type?
+   - the parameters of a .model card belong to the built-in model,
+   - File holds the model of the s2p and the spice model,
+   - Model names the model inside that file,
+   - Section is the .lib section of File to pull in (spice only),
+   - everything else (the value, the package, the losses) is the
+     built-in model and does not apply to a measured Touchstone file;
+   parts without the choice (S1P, S2P, SUB, ...) show every parameter */
+int param_visible(const CompDef *d, int i, const char *type)
+{
+    const char *nm = d->params[i].name;
+
+    if (!type || !*type) return 1;
+    if (d->params[i].model) return !strcmp(type, "int");
+    if (param_choice(d) < 0) return 1;
+    if (!strcasecmp(nm, "File")) return strcmp(type, "int") != 0;
+    if (!strcasecmp(nm, "Model")) return !strcmp(type, "spice");
+    if (!strcasecmp(nm, "Section")) return !strcmp(type, "spice");
+    return strcmp(type, "s2p") != 0;
+}
+
 void comp_delete(Comp *c)
 {
     Comp **pp;
@@ -183,6 +222,7 @@ Plot *plot_new(void)
     }
     p->type = PT_RECT;
     p->autoscale = 1;
+    p->msel = -1;
     p->xmin = 0; p->xmax = 1; p->ymin = 0; p->ymax = 1;
     p->gx = 40 + 30 * (n % 6); p->gy = 60 + 30 * (n % 6);
     p->gw = 520; p->gh = 400;
@@ -314,6 +354,7 @@ char *design_serialize(int with_displays)
                    (int)p->type, p->autoscale, p->xmin, p->xmax, p->ymin,
                    p->ymax, p->xlog, p->gx, p->gy, p->gw, p->gh, p->name);
             sb_add(&b, "DS %s\n", p->dataset);
+            if (p->swr > 0) sb_add(&b, "SWR %.9g\n", p->swr);
             for (i = 0; i < p->ntrace; i++)
                 sb_add(&b, "TRACE %s\n", p->trace[i]);
             sb_add(&b, "ENDDISPLAY\n");
@@ -422,6 +463,8 @@ int design_parse(const char *buf, int with_displays, char *err, int errlen)
         } else if (!strcmp(kw, "TRACE") && pl) {
             if (pl->ntrace < MAXTRACE)
                 strlcpy0(pl->trace[pl->ntrace++], rest_of(line, 1), EXPRLEN);
+        } else if (!strcmp(kw, "SWR") && pl) {
+            pl->swr = atof(rest_of(line, 1));
         } else if (!strcmp(kw, "ENDDISPLAY")) {
             pl = NULL;
         }

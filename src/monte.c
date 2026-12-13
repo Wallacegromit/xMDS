@@ -176,7 +176,9 @@ static int setup_common(McSetup *S, const char *cname, char *err, int errlen)
     }
     c = S->mc;
     s = comp_param(c, "Jobs");
-    S->jobs = (int)sysconf(_SC_NPROCESSORS_ONLN);
+    /* blank Jobs: the number of ngspice cores (XMDS_CORES / SET), else
+       the number of processors of the machine */
+    S->jobs = sim_cores() > 0 ? sim_cores() : (int)sysconf(_SC_NPROCESSORS_ONLN);
     if (*s) {
         if (!num_or_expr(s, &d) || d < 1) {
             snprintf(err, errlen, "%s: Jobs must be 1 or more", c->name);
@@ -800,20 +802,36 @@ int monte_main(int argc, char **argv)
         return 1;
     }
     for (r = 0; r <= S.n; r++) {
+        const char *rd = dir;
+        char rundir[1300];
+        if (sim_debug()) {          /* one directory per run, all kept */
+            snprintf(rundir, sizeof rundir, "%s/%d", dir, r);
+            if (mkdir(rundir, 0700) != 0 && errno != EEXIST) {
+                fprintf(stderr, "xmds: cannot create %s\n", rundir);
+                if (!sim_debug()) rm_dir(dir);
+                return 1;
+            }
+            rd = rundir;
+        }
         vars_set(&S, r, saved);
-        ok = sim_run_batch(dir, err, sizeof err);
+        ok = sim_run_batch(rd, err, sizeof err);
         vars_restore(&S, saved);
         take_results(&S, r);
         if (!ok) {
             S.fail[r] = 1;
             if (!r) {
                 fprintf(stderr, "xmds: nominal run: %s\n", err);
-                rm_dir(dir);
+                if (!sim_debug()) rm_dir(dir);
+                else fprintf(stderr, "xmds: debug: intermediate files kept "
+                             "in %s\n", dir);
                 return 1;
             }
         }
     }
-    rm_dir(dir);
+    if (sim_debug())
+        fprintf(stderr, "xmds: debug: intermediate files kept in %s\n", dir);
+    else
+        rm_dir(dir);
     pass = calloc(S.n + 1, 1);
     rep = sweep ? sweep_report_build(&S, pass)
                 : mc_report_build(&S, pass, &y, &ok);
@@ -856,7 +874,8 @@ static void mc_finish(void)
 {
     signed char *pass;
     int y = 0, ok = 0, j;
-    for (j = 0; j < MS.jobs; j++) rm_dir(job[j].dir);
+    if (!sim_debug())
+        for (j = 0; j < MS.jobs; j++) rm_dir(job[j].dir);
     mc_on = 0;
     busy_cursor(0);
     if (mc_stopping || D != mc_D || strcmp(D->filename, mc_file)) {
@@ -920,6 +939,15 @@ static int job_start(int j)
 
     while (!mc_stopping && mc_next <= MS.n) {
         int r = mc_next++;
+        if (sim_debug()) {
+            /* one directory per run: no run overwrites another */
+            snprintf(J->dir, sizeof J->dir, "%s/mc%d", sim_tmpdir(), r);
+            if (mkdir(J->dir, 0700) != 0 && errno != EEXIST) {
+                MS.fail[r] = 1;
+                mc_done++;
+                continue;
+            }
+        }
         vars_set(&MS, r, saved);
         net = netlist_generate(J->dir, err, sizeof err);
         vars_restore(&MS, saved);
@@ -1049,8 +1077,12 @@ static void analysis_start(int sweep)
     mc_D = D;
     strlcpy0(mc_file, D->filename, sizeof mc_file);
     for (j = 0; j < MS.jobs; j++) {
-        snprintf(job[j].dir, sizeof job[j].dir, "%s/mc%d", sim_tmpdir(), j);
-        mkdir(job[j].dir, 0700);
+        job[j].dir[0] = 0;
+        /* debug mode: job_start() makes one directory per run */
+        if (!sim_debug()) {
+            snprintf(job[j].dir, sizeof job[j].dir, "%s/mc%d", sim_tmpdir(), j);
+            mkdir(job[j].dir, 0700);
+        }
         job[j].pid = 0;
         job[j].fd = -1;
     }
@@ -1085,7 +1117,7 @@ void monte_cleanup(void)
             kill(job[j].pid, SIGKILL);
             waitpid(job[j].pid, NULL, 0);
         }
-        rm_dir(job[j].dir);
+        if (!sim_debug()) rm_dir(job[j].dir);
     }
     mc_on = 0;
 }

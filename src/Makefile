@@ -1,5 +1,5 @@
 # xMDS - HP 85150B MDS remake (X11 / Motif / ngspice)
-VERSION = 2.3
+VERSION = 2.3c
 
 CC      ?= cc
 CFLAGS  ?= -O2 -g -Wall -Wextra -Wno-unused-parameter

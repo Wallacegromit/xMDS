@@ -457,6 +457,7 @@ static int    opt_fd = -1;
 static char  *olog;
 static size_t ologlen, ologcap;
 static char   optdir[1024];
+static int    optseq;                   /* debug mode: opt-1, opt-2, ... */
 static char   opt_design[1024];      /* D->filename when started */
 static Design *opt_D;
 static int    opt_stopped;
@@ -541,8 +542,13 @@ static int write_files(char *err, int errlen)
     ssize_t n;
     int i;
 
-    snprintf(optdir, sizeof optdir, "%s/opt", sim_tmpdir());
-    rm_tree(optdir);
+    if (sim_debug())
+        /* debug mode: a new directory, the previous ones are kept */
+        snprintf(optdir, sizeof optdir, "%s/opt-%d", sim_tmpdir(), ++optseq);
+    else {
+        snprintf(optdir, sizeof optdir, "%s/opt", sim_tmpdir());
+        rm_tree(optdir);
+    }
     snprintf(fn, sizeof fn, "%s/extract", optdir);
     if (mkdir(optdir, 0700) != 0 || mkdir(fn, 0700) != 0) {
         snprintf(err, errlen, "cannot create %s", fn);
@@ -935,5 +941,5 @@ void optim_cleanup(void)
         waitpid(opt_pid, NULL, 0);
         opt_pid = -1;
     }
-    if (optdir[0]) rm_tree(optdir);
+    if (optdir[0] && !sim_debug()) rm_tree(optdir);
 }

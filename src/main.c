@@ -374,10 +374,41 @@ static void cb_set(Widget w, XtPointer cd, XtPointer cb)
     else if (!strcmp(a, "params")) schem_set_showparams(on);
     else if (!strcmp(a, "annot")) schem_set_annotate(on);
     else if (!strcmp(a, "nodes")) schem_set_shownodes(on);
+    else if (!strcmp(a, "debug")) {
+        sim_set_debug(on);
+        if (on)
+            status("debug mode on: temporary files kept in %s",
+                   sim_tmpdir());
+        else
+            status("debug mode off: temporary files are removed again");
+    }
+}
+
+static void cores_set(const char *s, void *d)
+{
+    int n = atoi(s ? s : "");
+    (void)d;
+    sim_set_cores(n);
+    if (n > 0)
+        status("ngspice: %d parallel run(s) (Monte Carlo, sweep)", n);
+    else
+        status("ngspice: parallel runs = number of processors");
+}
+
+static void threads_set(const char *s, void *d)
+{
+    int n = atoi(s ? s : "");
+    (void)d;
+    sim_set_threads(n);
+    if (n > 0)
+        status("ngspice: %d OpenMP thread(s) per run", n);
+    else
+        status("ngspice: OpenMP threads = ngspice's own default");
 }
 
 static void cb_prompt(Widget w, XtPointer cd, XtPointer cb)
 {
+    static char num[32];
     (void)w; (void)cb;
     if (!strcmp(cd, "asco"))
         dlg_prompt("ASCO", "ASCO optimizer executable:", optim_asco_path(),
@@ -385,7 +416,19 @@ static void cb_prompt(Widget w, XtPointer cd, XtPointer cb)
     else if (!strcmp(cd, "path"))
         dlg_prompt("NGSPICE", "ngspice executable:", sim_ngspice_path(),
                    path_set, NULL);
-    else
+    else if (!strcmp(cd, "cores")) {
+        if (sim_cores() > 0) snprintf(num, sizeof num, "%d", sim_cores());
+        else num[0] = 0;
+        dlg_prompt("NGSPICE CORES",
+                   "parallel ngspice runs, Monte Carlo and sweep "
+                   "(blank = number of processors):", num, cores_set, NULL);
+    } else if (!strcmp(cd, "threads")) {
+        if (sim_threads() > 0) snprintf(num, sizeof num, "%d", sim_threads());
+        else num[0] = 0;
+        dlg_prompt("NGSPICE THREADS",
+                   "OpenMP threads of one ngspice run "
+                   "(blank = ngspice's default):", num, threads_set, NULL);
+    } else
         dlg_prompt("TITLE", "Design title:", D->title, title_set, NULL);
 }
 
@@ -437,9 +480,13 @@ static void build_cmdbar(Widget parent, Widget *barp)
     tg_params = menu_toggle(m, "Show Parameters", 1, cb_set, "params");
     tg_annot = menu_toggle(m, "Annotate DC Voltages", 1, cb_set, "annot");
     menu_toggle(m, "Show Node Names", 0, cb_set, "nodes");
+    menu_toggle(m, "Debug Mode (keep temp files)", sim_debug(), cb_set,
+                "debug");
     menu_sep(m);
     menu_item(m, "Design Title...", NULL, cb_prompt, "title");
     menu_item(m, "ngspice Path...", NULL, cb_prompt, "path");
+    menu_item(m, "ngspice Cores...", NULL, cb_prompt, "cores");
+    menu_item(m, "ngspice Threads...", NULL, cb_prompt, "threads");
     menu_item(m, "ASCO Path...", NULL, cb_prompt, "asco");
 
     m = cmd_menu(bar, "SELECT");
@@ -1066,6 +1113,10 @@ int main(int argc, char **argv)
     Widget bar, sbar;
     Atom wmdel;
 
+    /* XMDS_DEBUG / XMDS_CORES / XMDS_THREADS, also for the modes below
+       that do not start the GUI */
+    sim_env_init();
+
     /* batch netlister: xmds -netlist design.dsn  (no X needed) */
     if (argc == 3 && !strcmp(argv[1], "-netlist")) {
         char err[256];
@@ -1111,7 +1162,13 @@ int main(int argc, char **argv)
                "       xmds -opteval copy.dsn design.dsn values.txt\n"
                "                                  (one optimizer trial, run by ASCO)\n"
                "environment: XMDS_NGSPICE = ngspice executable\n"
-               "             XMDS_ASCO    = ASCO optimizer executable\n");
+               "             XMDS_ASCO    = ASCO optimizer executable\n"
+               "             XMDS_CORES   = parallel ngspice runs "
+               "(Monte Carlo, sweep)\n"
+               "             XMDS_THREADS = OpenMP threads of one ngspice run\n"
+               "             XMDS_DEBUG   = 1: keep every intermediate file\n"
+               "             TMPDIR       = where the temporary directory "
+               "is created\n");
         return 0;
     }
 

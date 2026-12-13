@@ -308,7 +308,130 @@ typedef struct {
     Widget name;
     Widget field[MAXPARAMS];
     int np;
+    /* the model source of the part, as radio buttons (CompDef.model_types);
+       typeidx = -1 when the part has no choice */
+    int    typeidx;
+    int    ntypes;
+    char   typekey[4][16];
+    Widget typebtn[4];
+    char   typesel[16];
 } EditCtx;
+
+/* "key=Label|key=Label" -> the keys and the labels */
+static int split_choices(const char *s, char key[][16], char lab[][48], int max)
+{
+    int n = 0;
+
+    while (s && *s && n < max) {
+        const char *bar = strchr(s, '|');
+        const char *eq = memchr(s, '=', bar ? (size_t)(bar - s) : strlen(s));
+        const char *ks = s, *ls = eq ? eq + 1 : s;
+        size_t kl = eq ? (size_t)(eq - s) : (bar ? (size_t)(bar - s)
+                                                : strlen(s));
+        size_t ll = bar ? (size_t)(bar - ls) : strlen(ls);
+
+        while (kl && isspace((unsigned char)*ks)) { ks++; kl--; }
+        while (kl && isspace((unsigned char)ks[kl - 1])) kl--;
+        while (ll && isspace((unsigned char)*ls)) { ls++; ll--; }
+        while (ll && isspace((unsigned char)ls[ll - 1])) ll--;
+        if (kl && kl < sizeof key[0]) {
+            memcpy(key[n], ks, kl);
+            key[n][kl] = 0;
+            if (!ll || ll >= sizeof lab[0])
+                snprintf(lab[n], sizeof lab[0], "%s", key[n]);
+            else {
+                memcpy(lab[n], ls, ll);
+                lab[n][ll] = 0;
+            }
+            n++;
+        }
+        if (!bar) break;
+        s = bar + 1;
+    }
+    return n;
+}
+
+/* the rows that do not apply to the model in use are hidden, their
+   values are kept */
+static void edit_visibility(EditCtx *e)
+{
+    int i;
+    for (i = 0; i < e->np; i++) {
+        if (!e->field[i]) continue;
+        if (param_visible(e->comp->def, i, e->typesel))
+            XtManageChild(XtParent(e->field[i]));
+        else
+            XtUnmanageChild(XtParent(e->field[i]));
+    }
+}
+
+static void type_cb(Widget w, XtPointer cd, XtPointer cb)
+{
+    EditCtx *e;
+    int i, sel = (int)(long)cd;
+    (void)cb;
+    XtVaGetValues(w, XmNuserData, &e, NULL);
+    if (!e || !XmToggleButtonGetState(w)) return;
+    for (i = 0; i < e->ntypes; i++)          /* one button only */
+        if (e->typebtn[i] != w)
+            XmToggleButtonSetState(e->typebtn[i], False, False);
+    strlcpy0(e->typesel, e->typekey[sel], sizeof e->typesel);
+    edit_visibility(e);
+}
+
+/* a row with the model source as radio buttons */
+static Widget choice_row(Widget rc, const char *lab, const char *help,
+                         const char *choices, const char *cur, int lw,
+                         EditCtx *e)
+{
+    Widget f = XtVaCreateManagedWidget("row", xmFormWidgetClass, rc, NULL);
+    Widget l = mklabel(f, "fieldLabel", lab), box, h = NULL;
+    char key[4][16], txt[4][48];
+    int n, i;
+    Arg a[4];
+
+    XtVaSetValues(l, XmNwidth, lw, XmNrecomputeSize, False,
+                  XmNleftAttachment, XmATTACH_FORM,
+                  XmNtopAttachment, XmATTACH_FORM,
+                  XmNbottomAttachment, XmATTACH_FORM, NULL);
+    n = split_choices(choices, key, txt, 4);
+    XtSetArg(a[0], XmNorientation, XmHORIZONTAL);
+    XtSetArg(a[1], XmNpacking, XmPACK_TIGHT);
+    XtSetArg(a[2], XmNspacing, 10);
+    box = XmCreateRadioBox(f, "typeBox", a, 3);
+    XtVaSetValues(box, XmNleftAttachment, XmATTACH_WIDGET, XmNleftWidget, l,
+                  XmNleftOffset, 4, XmNtopAttachment, XmATTACH_FORM,
+                  XmNbottomAttachment, XmATTACH_FORM, NULL);
+    for (i = 0; i < n; i++) {
+        XmString s = XmStringCreateLocalized(txt[i]);
+        Widget t = XtVaCreateManagedWidget("typeBtn",
+                                           xmToggleButtonWidgetClass, box,
+                                           XmNlabelString, s,
+                                           XmNuserData, e, NULL);
+        XmStringFree(s);
+        XtAddCallback(t, XmNvalueChangedCallback, type_cb,
+                      (XtPointer)(long)i);
+        strlcpy0(e->typekey[i], key[i], sizeof e->typekey[i]);
+        e->typebtn[i] = t;
+    }
+    XtManageChild(box);
+    e->ntypes = n;
+    for (i = 0; i < n && strcmp(e->typekey[i], cur ? cur : ""); i++)
+        ;
+    if (i >= n) i = 0;                  /* unknown value: the first */
+    if (n > 0) {
+        XmToggleButtonSetState(e->typebtn[i], True, False);
+        strlcpy0(e->typesel, e->typekey[i], sizeof e->typesel);
+    }
+    if (help && *help) {
+        h = mklabel(f, "fieldHelp", help);
+        XtVaSetValues(h, XmNleftAttachment, XmATTACH_WIDGET,
+                      XmNleftWidget, box, XmNleftOffset, 6,
+                      XmNtopAttachment, XmATTACH_FORM,
+                      XmNbottomAttachment, XmATTACH_FORM, NULL);
+    }
+    return f;
+}
 
 static int comp_alive(Comp *c)
 {
@@ -341,10 +464,14 @@ static int edit_apply(EditCtx *e)
     strlcpy0(e->comp->name, nm, NAMELEN);
     XtFree(nm);
     for (i = 0; i < e->np; i++) {
-        char *v = XmTextFieldGetString(e->field[i]);
+        char *v;
+        if (!e->field[i]) continue;         /* the radio button row */
+        v = XmTextFieldGetString(e->field[i]);
         strlcpy0(e->comp->val[i], v, VALLEN);
         XtFree(v);
     }
+    if (e->typeidx >= 0)                    /* the model in use */
+        strlcpy0(e->comp->val[e->typeidx], e->typesel, VALLEN);
     hier_resolve(e->comp);          /* SUB: pins of the new sub-design */
     design_modified();
     schem_redraw();
@@ -448,19 +575,28 @@ static void browse_done(const char *fn, void *data)
     if (strlen(v) >= VALLEN) dlg_error("file path too long: move the file "
                                        "next to the design");
     XmTextFieldSetString(browse_ctx->field[browse_idx], (char *)v);
-    if (browse_ctx->comp->def->modtype) model_choose(fn);
+    /* a Touchstone file has no model to choose inside it */
+    if (browse_ctx->comp->def->modtype &&
+        strcmp(comp_model_type(browse_ctx->comp), "s2p"))
+        model_choose(fn);
 }
 
 static void browse_cb(Widget w, XtPointer cd, XtPointer cb)
 {
     EditCtx *e;
+    const char *type;
+    int snp;
     (void)cb;
     XtVaGetValues(w, XmNuserData, &e, NULL);
     browse_ctx = e;
     browse_idx = (int)(long)cd;
-    dlg_file(e->comp->def->modtype ? "SELECT SPICE MODEL FILE" :
+    type = comp_model_type(e->comp);
+    snp = !strcmp(type, "s2p");
+    dlg_file(snp ? "SELECT TOUCHSTONE FILE" :
+             e->comp->def->modtype ? "SELECT SPICE MODEL FILE" :
              hier_is_sub(e->comp) ? "SELECT SUB-DESIGN" :
              "SELECT TOUCHSTONE FILE",
+             snp ? (e->comp->def->npins <= 1 ? "*.[sS]1[pP]" : "*.[sS]2[pP]") :
              !strcmp(e->comp->def->name, "S1P") ? "*.[sS]1[pP]" :
              !strcmp(e->comp->def->name, "S2P") ? "*.[sS]2[pP]" :
              hier_is_sub(e->comp) ? "*.dsn" : "*",
@@ -494,6 +630,8 @@ void dlg_edit_comp(Comp *c)
     }
     snprintf(title, sizeof title, "EDIT %s", c->name);
     e->comp = c;
+    e->typeidx = param_choice(c->def);
+    strlcpy0(e->typesel, comp_model_type(c), sizeof e->typesel);
     e->dlg = form_dialog(title);
     hdr = mklabel(e->dlg, "hdr", c->def->descr);
     XtVaSetValues(hdr, XmNtopAttachment, XmATTACH_FORM,
@@ -505,13 +643,18 @@ void dlg_edit_comp(Comp *c)
                                  XmNtopWidget, hdr, XmNtopOffset, 6,
                                  XmNleftAttachment, XmATTACH_FORM,
                                  XmNrightAttachment, XmATTACH_FORM, NULL);
+    if (e->typeidx >= 0) {              /* the model, as radio buttons */
+        choice_row(rc, "Model", c->def->params[e->typeidx].help,
+                   c->def->model_types, e->typesel, 80, e);
+    }
     e->name = field_row(rc, "Name", c->name, "Instance name", 80, 200);
     e->np = c->def->nparams;
     for (i = 0; i < e->np; i++)
-        e->field[i] = field_row(rc, c->def->params[i].name, c->val[i],
-                                c->def->params[i].help, 80, 200);
+        if (i != e->typeidx)            /* the radio buttons replace it */
+            e->field[i] = field_row(rc, c->def->params[i].name, c->val[i],
+                                    c->def->params[i].help, 80, 200);
     for (i = 0; i < e->np; i++)
-        if (!strcmp(c->def->params[i].name, "File")) {
+        if (e->field[i] && !strcmp(c->def->params[i].name, "File")) {
             Widget row = XtParent(e->field[i]);
             Widget bb = XtVaCreateManagedWidget("Browse...",
                             xmPushButtonWidgetClass, row,
@@ -537,8 +680,12 @@ void dlg_edit_comp(Comp *c)
     b = mkbutton(br, "Cancel", edit_cb, "cancel");
     XtVaSetValues(b, XmNuserData, e, NULL);
     XtVaSetValues(e->dlg, XmNcancelButton, b, NULL);
+    edit_visibility(e);                 /* hide what the model skips */
     XtManageChild(e->dlg);
-    if (e->np) XmProcessTraversal(e->field[0], XmTRAVERSE_CURRENT);
+    for (i = 0; i < e->np; i++)
+        if (e->field[i] && XtIsManaged(e->field[i])) break;
+    if (i < e->np) XmProcessTraversal(e->field[i], XmTRAVERSE_CURRENT);
+    else XmProcessTraversal(e->name, XmTRAVERSE_CURRENT);
 }
 
 /* ------------------------------------------------------------------ */
@@ -589,6 +736,8 @@ static void trace_apply(TraceCtx *t)
     t->plot->ntrace = t->n;
     for (i = 0; i < t->n; i++) strcpy(t->plot->trace[i], t->tr[i]);
     t->plot->nmark = 0;
+    t->plot->msel = -1;
+    t->plot->mdrag = 0;
     D->modified = 1;
     update_title();
     plot_redraw(t->plot);
@@ -1063,6 +1212,9 @@ void dlg_keys_help(void)
         "\n"
         "DISPLAY\n"
         "  Left click       place marker (max 4)    Right click remove\n"
+        "  press a marker   select it (ring) and drag it to another point\n"
+        "  MARKER menu      Min / Max / 3 dB bandwidth of the trace,\n"
+        "                   SWR circle on a Smith chart, clear markers\n"
         "  Left drag        zoom box (RECT)         AUTO restores\n"
         "  Double click     trace setup             Wheel scrolls TABLE\n"
         "\n"
@@ -1080,8 +1232,14 @@ void dlg_about(void)
              "Simulation engine : %s (batch mode)\n"
              "Analyses          : DC OP, DC sweep, AC, transient,\n"
              "                    S-parameters (.sp)\n"
-             "Temporary dir     : %s",
-             XMDS_VERSION, sim_ngspice_path(), sim_tmpdir());
+	     "\n"
+	     "Th Scordilis 1994-2026\n\n"
+             "Temporary dir     : %s%s\n"
+             "Debug mode        : %s",
+             XMDS_VERSION, sim_ngspice_path(), sim_tmpdir(),
+             sim_debug() ? " (kept)" : "",
+             sim_debug() ? "on: every intermediate file is kept"
+                         : "off: the temporary files are removed");
     dlg_message("ABOUT xMDS", msg);
 }
 
