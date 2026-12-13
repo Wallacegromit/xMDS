@@ -168,7 +168,7 @@
   \rput(0,-10.3){\color{white}\sffamily\bfseries\LARGE User's Manual \& Tutorial}
 \end{pspicture}
 \vfill
-{\sffamily Version 2.3 \quad\textbullet\quad \today}
+{\sffamily Version 2.3c \quad\textbullet\quad \today}
 \end{titlepage}
 
 \cleardoublepage
@@ -206,6 +206,60 @@ The manual has two parts.
   Touchstone files, the artwork and its DXF file, the file formats, the command line and the
   troubleshooting of error messages.
 \end{description}
+
+\paragraph{New in version 2.3c.}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l X l@{}}
+\toprule
+Feature & What it does & See\\ \midrule
+Marker functions & \menu{MARKER\then Min}, \menu{Max} and
+  \menu{3\,dB bandwidth} put a marker at the extremes of a trace or at
+  the two frequencies 3\,dB below the level of a marker (else below the
+  peak), and give the value or the bandwidth in the status line &
+  \S\ref{sec:displaywin}\\
+Marker selection & pressing on a marker selects it (a ring around it)
+  and drags it along its trace to another data point &
+  \S\ref{sec:displaywin}\\
+SWR circle & \menu{MARKER\then SWR circle...} draws the circle of a
+  standing wave ratio on a Smith chart, and a marker reads the SWR of
+  its point & \S\ref{sec:displaywin}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{New in version 2.3b.}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l X l@{}}
+\toprule
+Feature & What it does & See\\ \midrule
+Model choice & the parameter dialog of \textsf{R}, \textsf{C}, \textsf{L},
+  \textsf{DIODE}, \textsf{NPN}, \textsf{PNP}, \textsf{NMOS}, \textsf{PMOS}
+  and \textsf{MESFET} opens with radio buttons that choose between the
+  internal model and a two-port Touchstone file (\textsf{S2P}); a device
+  also has a third choice, a SPICE model file &
+  \S\ref{sec:modelchoice}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{New in version 2.3a.}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l X l@{}}
+\toprule
+Feature & What it does & See\\ \midrule
+Debug mode & \menu{SET\then Debug Mode (keep temp files)} (or
+  \code{XMDS\_DEBUG=1}) keeps every intermediate file of a run: the netlist,
+  the raw files, the ngspice log, the job directories of a Monte Carlo
+  analysis, of a parameter sweep and of an optimizer run &
+  \S\ref{sec:config}\\
+Cores and threads & \menu{SET\then ngspice Cores...} (\code{XMDS\_CORES})
+  gives the number of ngspice runs a Monte Carlo analysis or a parameter
+  sweep start in parallel, \menu{SET\then ngspice Threads...}
+  (\code{XMDS\_THREADS}) the number of OpenMP threads of one run &
+  \S\ref{sec:config}\\
+\bottomrule
+\end{tabularx}
+\end{center}
 
 \paragraph{New in version 2.3.}
 \begin{center}\small
@@ -501,9 +555,9 @@ sudo make install PREFIX=/usr/local/bin # optional
 \end{lstlisting}
 \code{PREFIX} is the directory that receives the executable; by default
 it is \code{../bin}, that is \code{xMDS/bin}. The executable is installed
-as \code{xmds-2.3} with a link \code{xmds} to it, so that several versions
-can live side by side; an \code{xmds-2.3} already there is kept as
-\code{xmds-2.3.old}. You can also run
+as \code{xmds-2.3c} with a link \code{xmds} to it, so that several versions
+can live side by side; an \code{xmds-2.3c} already there is kept as
+\code{xmds-2.3c.old}. You can also run
 \code{./xmds} from \code{src} without installing it. \code{make clean}
 removes the object files and the executable. The \code{Makefile} uses
 the usual variables: \code{CC}, \code{CFLAGS} (default
@@ -540,7 +594,14 @@ export XMDS_ASCO=/opt/asco/asco
 \menu{SET\then ngspice Path...} and \menu{SET\then ASCO Path...} change
 them for the session only; they are not saved. The temporary netlist and
 result files are written in \code{$TMPDIR} (default \code{/tmp}) and
-removed when \xmds{} exits.
+removed when \xmds{} exits. \menu{SET\then Debug Mode (keep temp files)}
+(or \code{XMDS\_DEBUG=1}) keeps them instead: the netlist, the raw file
+of every controller, the ngspice log and the job directories of a Monte
+Carlo analysis, a parameter sweep or an optimizer run.
+\menu{SET\then ngspice Cores...} (\code{XMDS\_CORES}) sets how many
+ngspice runs a Monte Carlo analysis or a parameter sweep start in
+parallel, \menu{SET\then ngspice Threads...} (\code{XMDS\_THREADS}) how
+many OpenMP threads one ngspice run uses; both are for the session only.
 
 The colours and fonts of the windows are X resources of the class
 \code{XMds}. They can be changed in \code{~/.Xdefaults}, loaded with
@@ -888,6 +949,12 @@ Click with the left button on the red curve near 1\,kHz. A marker
 \textsf{M1} snaps to the nearest data point and its readout appears in the
 plot (figure~\ref{fig:s09_ac_c}). Up to four markers can be placed; the
 right button removes the last one and \btn{CLR MKR} removes them all.
+Press on a marker to pick it up -- a ring shows which one is selected --
+and drag it along the curve to another data point.
+\menu{MARKER\then Min}, \menu{Max} and \menu{3\,dB bandwidth} place
+markers at the extremes of the trace and at the two frequencies
+3\,dB below its level; the status line then gives the value or the
+bandwidth (\S\ref{sec:displaywin}).
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=0.8\linewidth]{images/s09_ac_c.png}
@@ -1208,9 +1275,11 @@ rectangular plot and on the Smith chart.}
 
 \step{Markers on the Smith chart}
 Click on the Smith chart trace. The readout gives the frequency, the
-reflection coefficient as $|\Gamma|\angle\varphi$ and the normalised
-impedance $Z$ (figure~\ref{fig:s12_smith_c}). Figure~\ref{fig:smithread}
-recalls how to read the chart.
+reflection coefficient as $|\Gamma|\angle\varphi$, the standing wave
+ratio and the normalised impedance $Z$
+(figure~\ref{fig:s12_smith_c}). Figure~\ref{fig:smithread} recalls how to
+read the chart. \menu{MARKER\then SWR circle...} draws the circle of a
+given SWR on the chart (\S\ref{sec:displaywin}).
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=0.55\linewidth]{images/s12_smith_c.png}
@@ -2137,8 +2206,10 @@ Parameter Sweep (\key{F8}), Stop Parameter Sweep,
 Activate/Deactivate (\key{x}), Deactivate and Short (\key{Shift+X}),
 Generate Netlist, Clear Results, Fit Page
 (\key{f}).\\
-SET & Grid, Show Parameters, Annotate DC Voltages, Show Node Names (toggles); Design
-Title\ldots, ngspice Path\ldots, ASCO Path\ldots\\
+SET & Grid, Show Parameters, Annotate DC Voltages, Show Node Names,
+Debug Mode (keep temp files) (toggles); Design
+Title\ldots, ngspice Path\ldots, ngspice Cores\ldots, ngspice
+Threads\ldots, ASCO Path\ldots\\
 SELECT & All (\key{Ctrl+A}), None (\key{Esc}), Components, Wires.\\
 INSERT & Component\ldots{} (\key{i}), Wire (\key{w}), Ground
 (\key{g}), Port (\key{p}), Net Name (\key{n}), Text (\key{t}),
@@ -2357,7 +2428,7 @@ GOAL & optimization and yield goal & Expr (\code{db(S21)}), Op (\code{>}), Value
 dataset)\\
 MONTE & Monte Carlo analysis & N (100 runs), Var1\ldots Var8
 (\code{name tol [gauss|unif]}, tol \texttt{5\%} or absolute); Dist (gauss),
-Seed (1), Jobs (blank = processors), see section~\ref{sec:monteref}\\ \midrule
+Seed (1), Jobs (blank = the ngspice cores), see section~\ref{sec:monteref}\\ \midrule
 \multicolumn{3}{@{}l}{\textit{Misc}}\\
 VAR & variables (\code{.param}) & V1\ldots V6: \code{name=value}\\
 SUB & sub-design (hierarchical block), one pin per port & File (\code{.dsn}),
@@ -2420,9 +2491,44 @@ parent. A sub-design may contain other \textsf{SUB}s, up to 16 levels.
 A design that contains itself, directly or through other designs, is
 an error.
 
+\section{The model of a component}\label{sec:modelchoice}
+
+Double-clicking a part opens its parameter dialog. \textsf{R}, \textsf{C},
+\textsf{L}, \textsf{DIODE}, \textsf{NPN}, \textsf{PNP}, \textsf{NMOS},
+\textsf{PMOS} and \textsf{MESFET} start with a \emph{Model} group of radio
+buttons that says what is simulated:
+
+\begin{description}[font=\sffamily\bfseries,leftmargin=0pt,style=nextline]
+\item[Internal model] the built-in model: the value of \textsf{R},
+  \textsf{C} or \textsf{L}, or the \code{.model} card that the device builds
+  from its parameters.
+\item[S2P file] \code{File} is a two-port Touchstone file (relative to the
+  design; \emph{Browse...} filters on \code{*.s2p}) and the part is replaced
+  by that measured two-port. For a three-pin device, port 1 of the file is
+  the base or the gate, port 2 the collector or the drain, and the emitter
+  or the source is the ground reference of the data: it has to be connected
+  to ground, and the netlist stops with a message when it is not. For a
+  \textsf{DIODE} port 1 is the anode and port 2 the cathode; for
+  \textsf{R}, \textsf{C} and \textsf{L} the two ports are its two pins. The
+  data are used as by the \textsf{S2P} part of section~\ref{sec:snpref}
+  (\code{Model} \code{auto}: a rational fit with a transient analysis, a
+  table otherwise), and the package of the part is not applied to them.
+\item[SPICE model] devices only: \code{File} and \code{Model} select a
+  \code{.model} or \code{.subckt} of a SPICE file, section~\ref{sec:extmodel}.
+\end{description}
+
+The rows of the dialog that do not apply are hidden, and so are the lines
+drawn next to the part on the schematic; the values of the hidden rows are
+kept, so choosing the other model again restores them. The choice is stored
+in the design file as \code{P Type int}, \code{P Type s2p} or
+\code{P Type spice}. Designs made before 2.3b have no \code{Type}: a device
+with \code{File} set keeps using that SPICE model file, everything else
+uses the built-in model.
+
 \section{Device models from a SPICE file}\label{sec:extmodel}
 
-When \code{File} is set, a device uses a model from that file instead of
+With the \emph{SPICE model} choice (or \code{File} set in a design made
+before 2.3b), a device uses a model from that file instead of
 its built-in parameters (the \textsuperscript{M} parameters are then ignored
 and hidden on the schematic; instance parameters such as Area, W and L
 still apply). \code{File} is looked up like a data file: relative to the
@@ -3407,7 +3513,8 @@ through \code{Params}, the sub-designs.
 values into the \textsf{VAR} entries, generates the netlist, puts the
 entries back, and runs ngspice in a directory of its own
 (\code{<tmpdir>/mc0}, \code{mc1}, \ldots); \code{Jobs} runs are done at a
-time (blank: one per processor, at most 16). The random generator
+time (blank: the ngspice cores of \menu{SET\then ngspice Cores...} /
+\code{XMDS\_CORES}, else one per processor, at most 16). The random generator
 (xorshift) depends only on \code{Seed}, so the same seed gives the same
 draws on every machine. \menu{PERFORM\then Stop Monte Carlo} ends the
 analysis and discards it. A normal simulation (\key{F5}) replaces the
@@ -3464,7 +3571,7 @@ Values & for \code{list}: the values, separated by blanks or commas
   (\code{1p 2.2p 4.7p}); filling it selects \code{list}\\
 Var2, Sweep2, Start2, Stop2, Points2, Values2 & the second variable
   (optional), with the same meaning; leave Var2 blank to sweep one\\
-Jobs & parallel ngspice runs (hidden; blank = number of processors)\\
+Jobs & parallel ngspice runs (hidden; blank = the ngspice cores, else the number of processors)\\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -3528,7 +3635,7 @@ design's own 2\,pF is black. Right: \code{S11} on the Smith chart.}
 %% ----------------------------------------------------------------
 \chapter{Displays and trace expressions}
 
-\section{Display windows}
+\section{Display windows}\label{sec:displaywin}
 
 \begin{description}[font=\sffamily\bfseries,leftmargin=2.6cm,style=nextline]
 \item[TRACES] Trace dialog: list of traces, expression, dataset, list of
@@ -3537,12 +3644,35 @@ design's own 2\,pF is black. Right: \code{S11} on the Smith chart.}
   plot, Y max is the radius).
 \item[AUTO] Autoscale again (also after a zoom).
 \item[CLR MKR] Removes all markers.
+\item[MARKER] Menu of marker functions, see below.
 \item[CSV] Exports the traces to a CSV file.
 \item[RECT / SMITH / POLAR / TABLE] Display type.
 \end{description}
 
+\paragraph{Marker functions.} \menu{MARKER} acts on the trace of the last
+marker, else on the first trace of the display. Markers are limited to
+four, the oldest is dropped, and a TABLE has none.
+\begin{description}[font=\sffamily\bfseries,leftmargin=3.4cm,style=nextline]
+\item[Min / Max] A marker at the lowest or highest value of the trace,
+  inside the range in view on a RECT plot; the status line gives its
+  value.
+\item[3\,dB bandwidth] Two markers where the trace goes 3\,dB below a
+  reference level: the level of a marker already on that trace, else the
+  peak of the trace. The status line gives the two frequencies and the
+  bandwidth. The level is read as dB when the expression is
+  \code{db(...)} or \code{log10(...)}, or when the trace is complex (a
+  magnitude); otherwise the values are linear and converted with
+  $20\log_{10}$.
+\item[SWR circle...] The circle of that standing wave ratio on a SMITH
+  display, centred on the chart with the radius $\frac{s-1}{s+1}$ of it
+  and labelled with the value. An empty value or 0 removes it; the circle
+  is saved with the design.
+\end{description}
+
 \paragraph{Mouse.} Left click places a marker (up to four); on a Smith chart
-the readout shows $|\Gamma|\angle\varphi$ and $Z$. Right click removes the
+the readout shows $|\Gamma|\angle\varphi$, the SWR and $Z$. Pressing on an
+existing marker selects it -- a ring is drawn around it -- and drags it
+along its own trace to another data point. Right click removes the
 last marker. Left drag on a RECT plot zooms (AUTO restores). Double-click
 opens the trace dialog. The wheel scrolls a TABLE. A TABLE without traces
 lists every vector of its dataset, which is handy for the DC operating
@@ -3863,6 +3993,11 @@ removes an imported dataset; displays that use it then show
 \emph{dataset not found}.
 
 \section{Touchstone files in the circuit}\label{sec:snpref}
+
+The same block is also the model of a part: with the \emph{S2P file} radio
+button of section~\ref{sec:modelchoice}, \textsf{R}, \textsf{C}, \textsf{L},
+\textsf{DIODE} and the devices are netlisted as this block instead of the
+built-in model.
 
 An \textsf{S1P} or \textsf{S2P} block reads its file each time the netlist
 is written and turns it into controlled sources. Port $j$ (pin node
@@ -4323,8 +4458,29 @@ xmds -h                          short help
 \item[XMDS\_NGSPICE] ngspice executable (also \menu{SET\then ngspice Path...}).
 \item[XMDS\_ASCO] ASCO optimizer executable (also \menu{SET\then ASCO
   Path...}); \code{asco} on the \code{PATH} by default.
+\item[XMDS\_DEBUG] debug mode: every intermediate file of a run is kept
+  in the temporary directory instead of being removed --- the netlist
+  (\code{netlist.cir}), the raw file of every controller,
+  \code{ngspice.log}, the Monte Carlo / sweep job directories
+  (\code{mc0}, \code{mc1}, \ldots) and the optimizer's
+  (\code{opt-1}, \code{opt-2}, \ldots). Any value switches it on except
+  \code{0}, \code{no}, \code{off}, \code{false} (also
+  \menu{SET\then Debug Mode (keep temp files)}); the path is given in
+  the status line and at exit.
+\item[XMDS\_CORES] number of ngspice runs executed in parallel by a
+  Monte Carlo analysis and by a parameter sweep (also
+  \menu{SET\then ngspice Cores...}); absent or \code{0} = the number of
+  processors, at most 16. A \code{Jobs} value on the \textsf{MONTE} /
+  \textsf{PSWEEP} controller wins over it.
+\item[XMDS\_THREADS] OpenMP threads of one ngspice run (also
+  \menu{SET\then ngspice Threads...}): written as
+  \code{set num\_threads=\textit{N}} in the \code{.control} section of
+  the netlist. Absent = ngspice's own default (8 with ngspice--44). It
+  only speeds up the models ngspice parallelises (BSIM, HiSim, OSDI);
+  ngspice is single-threaded for the usual R, L, C and microstrip
+  circuits.
 \item[TMPDIR] where the temporary netlist / result directory is created;
-  it is removed when \xmds{} exits.
+  it is removed when \xmds{} exits, unless the debug mode is on.
 \end{description}
 
 \section{X resources}\label{sec:xres}
