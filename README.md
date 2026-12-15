@@ -5,7 +5,7 @@ built with X11/Motif, using ngspice/asco as its simulator.
 
 ![screeshot](./screenshot.png)
 
-Some extra tools are also in the final version
+Some extra tools are also in the final (3.0) version given on request
 * xsmith : a smith chart calculator Motif based
 * xmom : a MoM on the layout integrated in smds and command line over GDS file
 * full example uw and ic (180nm)
