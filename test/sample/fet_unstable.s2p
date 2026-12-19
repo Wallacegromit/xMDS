@@ -1,9 +1,0 @@
-! Synthetic two-port of a potentially unstable FET, for the stability
-! circle examples of the manual (not a real device). At 6 GHz |S11| > 1.
-# GHz S MA R 50
-1.0  0.95 -40   4.0 150   0.08 60   0.80 -20
-2.0  0.90 -70   3.5 125   0.12 45   0.75 -35
-3.0  0.85 -100  3.0 100   0.16 30   0.70 -50
-4.0  1.05 -130  2.6  75   0.20 15   0.66 -65
-5.0  0.30 -160  0.5  50   0.02 0    0.30 -80
-6.0  1.20 0   0.3 50   0.01 0    0.30 -80
