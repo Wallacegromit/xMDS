@@ -1,6 +1,6 @@
 # xMDS 
 
-xMDS is a remake of the HP 85150B Microwave Design System user interface
+xMDS is a remake of standard RF and microwave flow user interface
 built with X11/Motif, using ngspice/asco as its simulator.
 
 ![screeshot](./screenshot.png)
