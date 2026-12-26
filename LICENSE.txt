@@ -144,8 +144,7 @@ PART A - AGREEMENT (ENGLISH)
    Duration. Messages: deleted at the latest one year after the License File
    expires. Register of licenses (number, Machine Code, features, dates):
    five years after expiry, the general limitation period in French law.
-   Recipients. Nobody except the e-mail provider of the Author: <<name,
-   country, and safeguards if outside the European Union>>. The data are
+   Recipients. Nobody except the e-mail provider of the Author. The data are
    never sold and are not used for advertising or automated decisions.
    Your rights. Access, correction, erasure, restriction, portability and
    objection, by a message to the contact address; the answer comes within
@@ -154,7 +153,7 @@ PART A - AGREEMENT (ENGLISH)
    These rights and rules apply to every user, in the United States as well.
 
 12. DONATIONS
-   You may support the work by a donation: <<address of the donation page>>.
+   You may support the work by a donation.
    A donation is voluntary. It is not a price: it gives no license, feature,
    support, priority or other advantage, and a refusal has no consequence.
    License requests are handled without regard to donations.
@@ -174,39 +173,17 @@ PART A - AGREEMENT (ENGLISH)
    Convention on Contracts for the International Sale of Goods. If You are a
    consumer, You also keep the protection of the mandatory law of Your
    country of residence, and You may go to its courts. Disputes with
-   professional users go to the courts of <<city>>, France.
+   professional users go to the courts of Grenoble, France.
    If one clause is invalid, the others remain in force.
    You must respect the export control rules that apply to You.
    For users in France the French text prevails; for all others the English.
 
 
 ==============================================================================
- CONTRAT DE LICENCE xMDS
-==============================================================================
 
  Copyright (c) 1994-2026 Th. Scordilis. Tous droits réservés.
  Contact : thierry.scordilis@gmail.com     
  Adresse postale : 155 allee du 19 mars 1962-38340 Voreppe-France
-
-EN BREF (ce résumé ne fait pas partie du contrat)
-
-  * xMDS est gratuit, pour un usage privé comme professionnel.
-  * Chaque version fonctionne entièrement pendant un essai de deux mois, à
-    partir de son premier démarrage sur une machine. La version est le nombre
-    avant le point : 4.0a et 4.1b sont la même version, 5.0a en est une
-    nouvelle.
-  * Après l'essai, il faut un fichier de licence pour cette version. Il est
-    gratuit, et il est établi pour une machine, pas pour une personne.
-  * Avec lui, vous continuez à utiliser cette version. Une nouvelle version a
-    un nouvel essai et demande un nouveau fichier de licence.
-  * Sans fichier de licence, un programme compilé s'arrête deux ans après sa
-    date de compilation.
-  * Sans fichier de licence, xMDS devient un visualiseur : vos projets
-    s'ouvrent et s'impriment toujours. Ils ne sont jamais modifiés, bloqués
-    ni effacés.
-  * xMDS n'envoie rien sur le réseau, ni à l'Auteur ni à personne d'autre.
-  * Les dons sont bienvenus et ne donnent aucun droit ni avantage.
-
 
 PARTIE B - CONTRAT (FRANÇAIS)
 
@@ -363,8 +340,7 @@ PARTIE B - CONTRAT (FRANÇAIS)
    de Licence. Registre des licences (numéro, Code Machine, fonctions,
    dates) : cinq ans après l'expiration, délai de prescription de droit
    commun.
-   Destinataires. Personne, sauf le fournisseur de messagerie de l'Auteur :
-   <<nom, pays, et garanties s'il est hors de l'Union européenne>>. Les
+   Destinataires. Personne, sauf le fournisseur de messagerie de l'Auteur . Les
    données ne sont jamais vendues et ne servent ni à la publicité ni à des
    décisions automatisées.
    Vos droits. Accès, rectification, effacement, limitation, portabilité et
@@ -376,7 +352,7 @@ PARTIE B - CONTRAT (FRANÇAIS)
    États-Unis.
 
 12. DONS
-   Vous pouvez soutenir ce travail par un don : <<adresse de la page de dons>>.
+   Vous pouvez soutenir ce travail par un don.
    Un don est volontaire. Ce n'est pas un prix : il ne donne ni licence, ni
    fonction, ni assistance, ni priorité, ni autre avantage, et l'absence de
    don n'a aucune conséquence. Les demandes de licence sont traitées sans
@@ -399,7 +375,7 @@ PARTIE B - CONTRAT (FRANÇAIS)
    marchandises. Si Vous êtes consommateur, Vous conservez aussi la
    protection de la loi impérative de Votre pays de résidence et Vous pouvez
    saisir ses tribunaux. Les litiges avec des utilisateurs professionnels
-   relèvent des tribunaux de <<ville>>, France.
+   relèvent des tribunaux de Grenoble, France.
    Si une clause est nulle, les autres restent en vigueur.
    Vous devez respecter les règles de contrôle des exportations qui Vous
    concernent.
