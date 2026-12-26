@@ -1,0 +1,432 @@
+==============================================================================
+ xMDS LICENSE AGREEMENT                          (version française plus bas)
+ DRAFT 5 - December 2026 - to be reviewed by a lawyer before publication
+ The parts between << >> are to be filled in.
+==============================================================================
+
+ Copyright (c) 1994-2026 Th. Scordilis. All rights reserved.
+ Contact: thierry.scordilis@gmail.com            
+ Postal address: 155 allee du 19 mars 1962-38340 Voreppe-France
+
+IN SHORT (this summary is not part of the agreement)
+
+  * xMDS is free of charge, for private and for professional use.
+  * Each version works completely for a trial of two months, from its first
+    start on a machine. The version is the number before the dot: 4.0a and
+    4.1b are the same version, 5.0a is a new one.
+  * After the trial you need a license file for this version. It is free,
+    and it is made for one machine, not for a person.
+  * With it You go on using this version. A new version has a new trial and
+    needs a new license file.
+  * Without a license file, a build ends two years after its build date.
+  * Without a license file xMDS becomes a viewer: your designs still open
+    and print. They are never changed, locked or deleted.
+  * xMDS sends nothing over the network, to the Author or to anyone else.
+  * Donations are welcome and give no right or advantage.
+
+
+PART A - AGREEMENT (ENGLISH)
+
+1. DEFINITIONS
+   "Author": the copyright holder named above.
+   "Program": the programs xmds, xmom, xsmith and xfilter in executable
+   form, their documentation and the examples written by the Author. The
+   source code is not part of the Program and is not supplied.
+   "Version": the number before the dot in the release number. Releases 4.0a
+   and 4.1b belong to Version 4; release 5.0a is Version 5.
+   "You": the person, company or institution that uses the Program.
+   "Machine": one installation of an operating system, on a computer or in
+   a virtual machine, recognized by its Machine Code (section 11).
+   "License File": a text file signed by the Author that names one Machine,
+   one Version of the Program, the features enabled and an expiry date.
+   "Your Files": designs, results, layouts, reports and all other files
+   that You make or open with the Program.
+
+2. ACCEPTANCE
+   You accept this agreement when You click "Accept" at the first start, or
+   when You use the Program after being given access to this text. If You do
+   not accept it, do not use the Program.
+
+3. RIGHTS GRANTED
+   The Author grants You, free of charge, a worldwide, non-exclusive and
+   non-transferable right to install and run the Program, for any lawful
+   purpose, professional use included:
+   a) with all features, on any Machine, during a trial period of two months.
+      It begins at the first start of the Program on the Machine. There is
+      one trial period for each Machine and each Version of the Program. It
+      ends at the latest two years after the build date;
+   b) with the features and until the date written in a License File, on
+      the Machine and for the Version it names, also when the build is more
+      than two years old;
+   c) as a viewer, on any Machine, for as long as the copyright in the Program
+      lasts;
+   d) if the Author supplied the build without license check (HELP > About
+      then shows "no licensing"): with all features, on any Machine, for the
+      same duration as in c). Sections 4 and 5 do not apply to such a build.
+   HELP > License shows the Version and these dates.
+   You may make the backup copies that You need. You may give the complete
+   and unmodified package to others free of charge, with this text.
+
+4. LICENSE FILES
+   A License File is given free of charge, on request, at the discretion of
+   the Author. No renewal is promised. If You change or reinstall a Machine,
+   You may ask for a new file. A new Version of the Program needs a new
+   License File. The file of the former Version stays valid for that Version,
+   which You may keep and use beside the new one.
+   The Author may choose other terms, or a price, for future Versions or
+   future License Files. A License File already given stays valid until its
+   expiry date.
+
+5. AFTER EXPIRY
+   Without a valid License File, after the trial period, and at the latest two
+   years after the build date, the design functions stop and the Program
+   works as a viewer. The Program shows its expiry dates and gives a warning
+   before them. The Program does not change, encrypt, lock or delete Your
+   Files because of an expiry. A session that is already open can be
+   finished and saved.
+
+6. YOUR FILES BELONG TO YOU
+   The Author claims no right in Your Files. You may use, sell and publish
+   them without restriction, also after expiry. The formats of the design
+   files are plain text and may be read by any other program.
+
+7. RESTRICTIONS
+   Except where the law or section 8 gives You the right, You may not:
+   a) sell, rent or lend the Program;
+   b) distribute a modified Program;
+   c) remove or bypass the license check, restart the trial period, make or
+      distribute License Files,
+      or help others to do so;
+   d) remove the copyright and license notices;
+   e) decompile or disassemble the Program.
+   Nothing in this agreement limits the rights that cannot be removed by
+   contract, in particular backup, observation and study of the Program, and
+   decompilation for interoperability (article L122-6-1 of the French
+   intellectual property code; 17 U.S.C. 117 and 1201(f)). The Author
+   reserves the right to correct errors.
+
+8. THIRD-PARTY SOFTWARE AND MODELS
+   The Program uses libraries of other authors, listed with their licenses
+   in the file THIRD-PARTY.txt. Those licenses apply to them and take
+   precedence over this agreement. In particular the Program uses the Motif
+   library (libXm), covered by the GNU Lesser General Public License, of
+   which a copy is supplied. You may replace this library by a modified
+   version. For that purpose You may modify the Program for Your own use and
+   reverse engineer it to debug such modifications.
+   Component models and data of manufacturers belong to them and are covered
+   by their own terms.
+   ngspice and asco are separate programs. They are not part of the Program.
+
+9. NO WARRANTY
+   THE PROGRAM IS PROVIDED FREE OF CHARGE, "AS IS" AND "WITH ALL FAULTS".
+   TO THE EXTENT PERMITTED BY LAW, THE AUTHOR GIVES NO WARRANTY, EXPRESS OR
+   IMPLIED, INCLUDING THE IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR
+   A PARTICULAR PURPOSE, TITLE AND NON-INFRINGEMENT.
+   SIMULATION RESULTS ARE ESTIMATES. YOU MUST CHECK A DESIGN BY OTHER MEANS,
+   IN PARTICULAR BY MEASUREMENT, BEFORE YOU RELY ON IT. THE PROGRAM IS NOT
+   INTENDED FOR DECISIONS ON WHICH THE SAFETY OF PERSONS DEPENDS.
+
+10. LIABILITY
+   TO THE EXTENT PERMITTED BY LAW, THE AUTHOR IS NOT LIABLE FOR INDIRECT,
+   INCIDENTAL, SPECIAL OR CONSEQUENTIAL DAMAGES, NOR FOR LOSS OF PROFIT, OF
+   DATA OR OF PRODUCTION, ARISING FROM THE USE OF THE PROGRAM, FROM ITS
+   EXPIRY OR FROM THE REFUSAL OF A LICENSE FILE, EVEN IF THE AUTHOR WAS TOLD
+   THAT SUCH DAMAGES WERE POSSIBLE.
+   Nothing in this agreement excludes liability for death or personal
+   injury, for fraud, for willful misconduct or gross negligence, or any
+   other liability that the law does not allow to be excluded. Some states
+   and countries do not allow some of these exclusions; they then do not
+   apply to You. If You are a consumer, You keep all the rights that the law
+   of Your country of residence gives You.
+
+11. PERSONAL DATA (GDPR, Regulation (EU) 2016/679, and French law 78-17)
+   Controller: the Author, at the address above.
+   What the Program does on Your Machine. It reads the identifier that the
+   operating system gave to the installation and calculates a Machine Code
+   from it with a one-way function. The identifier cannot be found again
+   from the code. The Program does this only to check a License File and to
+   write a license request, which You ask for. At the first start without a
+   License File, it writes a small text file in Your configuration folder
+   (~/.config/xmds) with the Machine Code, the Version and the date, to
+   know when the trial period ends. When You accept this agreement, it
+   writes the date in a second file of this folder. These files stay on
+   Your Machine. The Program sends nothing: no usage statistics, no contact with a server.
+   What a license request holds. The program version, its build date, the
+   Machine Code and the features requested. You see the full text before it
+   is written. It holds no user name, host name, network address or serial
+   number. You decide whether to send it, and You send it Yourself.
+   What the Author receives and keeps. The request, and the e-mail address
+   and message with which You send it. You need not give Your real name. The
+   Machine Code is treated as personal data, because it arrives with an
+   address.
+   Purpose and legal basis. To make, send and renew the License File: the
+   performance of this agreement (GDPR article 6(1)(b)), or, if You write
+   for an organization, the legitimate interest of the Author in answering
+   and in managing the licenses (article 6(1)(f)). Without these data no
+   License File can be made; the trial and the viewer need none.
+   Duration. Messages: deleted at the latest one year after the License File
+   expires. Register of licenses (number, Machine Code, features, dates):
+   five years after expiry, the general limitation period in French law.
+   Recipients. Nobody except the e-mail provider of the Author: <<name,
+   country, and safeguards if outside the European Union>>. The data are
+   never sold and are not used for advertising or automated decisions.
+   Your rights. Access, correction, erasure, restriction, portability and
+   objection, by a message to the contact address; the answer comes within
+   one month. You may complain to the French authority CNIL (www.cnil.fr) or
+   to the authority of Your country.
+   These rights and rules apply to every user, in the United States as well.
+
+12. DONATIONS
+   You may support the work by a donation: <<address of the donation page>>.
+   A donation is voluntary. It is not a price: it gives no license, feature,
+   support, priority or other advantage, and a refusal has no consequence.
+   License requests are handled without regard to donations.
+   The Author is a private person and not a charity: a donation is not tax
+   deductible, neither in France nor as a charitable contribution in the
+   United States. The payment service handles the data of the payment under
+   its own terms.
+
+13. END OF THE AGREEMENT
+   You may end this agreement at any time by deleting the Program. If You
+   seriously breach it and do not correct this within 30 days of a notice,
+   the Author may end it. Sections 6, 9, 10, 11 and 14 remain in force. Your
+   rights in Your Files are never affected.
+
+14. LAW, LANGUAGE, GENERAL
+   This agreement is governed by French law, without the United Nations
+   Convention on Contracts for the International Sale of Goods. If You are a
+   consumer, You also keep the protection of the mandatory law of Your
+   country of residence, and You may go to its courts. Disputes with
+   professional users go to the courts of <<city>>, France.
+   If one clause is invalid, the others remain in force.
+   You must respect the export control rules that apply to You.
+   For users in France the French text prevails; for all others the English.
+
+
+==============================================================================
+ CONTRAT DE LICENCE xMDS
+ PROJET 5 - décembre 2026 - à faire relire par un avocat avant publication
+ Les parties entre << >> sont à compléter.
+==============================================================================
+
+ Copyright (c) 1994-2026 Th. Scordilis. Tous droits réservés.
+ Contact : thierry.scordilis@gmail.com     
+ Adresse postale : 155 allee du 19 mars 1962-38340 Voreppe-France
+
+EN BREF (ce résumé ne fait pas partie du contrat)
+
+  * xMDS est gratuit, pour un usage privé comme professionnel.
+  * Chaque version fonctionne entièrement pendant un essai de deux mois, à
+    partir de son premier démarrage sur une machine. La version est le nombre
+    avant le point : 4.0a et 4.1b sont la même version, 5.0a en est une
+    nouvelle.
+  * Après l'essai, il faut un fichier de licence pour cette version. Il est
+    gratuit, et il est établi pour une machine, pas pour une personne.
+  * Avec lui, vous continuez à utiliser cette version. Une nouvelle version a
+    un nouvel essai et demande un nouveau fichier de licence.
+  * Sans fichier de licence, un programme compilé s'arrête deux ans après sa
+    date de compilation.
+  * Sans fichier de licence, xMDS devient un visualiseur : vos projets
+    s'ouvrent et s'impriment toujours. Ils ne sont jamais modifiés, bloqués
+    ni effacés.
+  * xMDS n'envoie rien sur le réseau, ni à l'Auteur ni à personne d'autre.
+  * Les dons sont bienvenus et ne donnent aucun droit ni avantage.
+
+
+PARTIE B - CONTRAT (FRANÇAIS)
+
+1. DÉFINITIONS
+   « Auteur » : le titulaire des droits d'auteur nommé ci-dessus.
+   « Programme » : les programmes xmds, xmom, xsmith et xfilter sous forme
+   exécutable, leur documentation et les exemples écrits par l'Auteur. Le
+   code source ne fait pas partie du Programme et n'est pas fourni.
+   « Version » : le nombre avant le point dans le numéro du Programme. 4.0a et
+   4.1b appartiennent à la Version 4 ; 5.0a est la Version 5.
+   « Vous » : la personne, l'entreprise ou l'organisme qui utilise le
+   Programme.
+   « Machine » : une installation d'un système d'exploitation, sur un
+   ordinateur ou dans une machine virtuelle, reconnue par son Code Machine
+   (article 11).
+   « Fichier de Licence » : un fichier texte signé par l'Auteur, qui désigne
+   une Machine, une Version du Programme, les fonctions autorisées et une date
+   d'expiration.
+   « Vos Fichiers » : les projets, résultats, dessins, rapports et tous les
+   autres fichiers que Vous créez ou ouvrez avec le Programme.
+
+2. ACCEPTATION
+   Vous acceptez ce contrat en cliquant sur « Accept » au premier démarrage,
+   ou en utilisant le Programme après avoir pu lire ce texte. Si Vous ne
+   l'acceptez pas, n'utilisez pas le Programme.
+
+3. DROITS ACCORDÉS
+   L'Auteur Vous accorde gratuitement, pour le monde entier, le droit non
+   exclusif et non cessible d'installer et d'exécuter le Programme pour tout
+   usage licite, y compris professionnel :
+   a) avec toutes les fonctions, sur toute Machine, pendant une période
+      d'essai de deux mois. Elle commence au premier démarrage du Programme
+      sur la Machine. Il y a une seule période d'essai par Machine et par
+      Version du Programme. Elle se termine au plus tard deux ans après la
+      date de compilation ;
+   b) avec les fonctions et jusqu'à la date inscrites dans un Fichier de
+      Licence, sur la Machine et pour la Version qu'il désigne, même si la
+      compilation date de plus de deux ans ;
+   c) comme visualiseur, sur toute Machine, pour la durée légale de
+      protection du Programme par le droit d'auteur ;
+   d) si l'Auteur a fourni la version compilée sans contrôle de licence (HELP
+      > About affiche alors « no licensing ») : avec toutes les fonctions,
+      sur toute Machine, pour la même durée qu'au c). Les articles 4 et 5 ne
+      s'appliquent pas à une telle version.
+   HELP > License affiche la Version et ces dates.
+   Vous pouvez faire les copies de sauvegarde qui Vous sont nécessaires. Vous
+   pouvez donner gratuitement à d'autres personnes l'ensemble complet et non
+   modifié, accompagné de ce texte.
+
+4. FICHIERS DE LICENCE
+   Un Fichier de Licence est donné gratuitement, sur demande, à la libre
+   appréciation de l'Auteur. Aucun renouvellement n'est promis. Si Vous
+   changez ou réinstallez une Machine, Vous pouvez demander un nouveau
+   fichier. Une nouvelle Version du Programme demande un nouveau Fichier de
+   Licence. Celui de la Version précédente reste valable pour cette Version,
+   que Vous pouvez garder et utiliser à côté de la nouvelle.
+   L'Auteur peut choisir d'autres conditions, ou un prix, pour de futures
+   Versions ou de futurs Fichiers de Licence. Un Fichier de Licence déjà
+   donné reste valable jusqu'à sa date d'expiration.
+
+5. APRÈS L'EXPIRATION
+   Sans Fichier de Licence valable, après la période d'essai et au plus tard
+   deux ans après la date de compilation, les fonctions de conception
+   s'arrêtent et le Programme fonctionne comme un visualiseur. Le Programme
+   affiche ses dates d'expiration et avertit avant celles-ci. Il ne modifie,
+   ne chiffre, ne bloque et n'efface pas Vos Fichiers en raison d'une
+   expiration. Une session déjà ouverte peut être terminée et enregistrée.
+
+6. VOS FICHIERS VOUS APPARTIENNENT
+   L'Auteur ne revendique aucun droit sur Vos Fichiers. Vous pouvez les
+   utiliser, les vendre et les publier sans restriction, y compris après
+   l'expiration. Les fichiers de projet sont en texte simple et peuvent être
+   lus par tout autre programme.
+
+7. RESTRICTIONS
+   Sauf si la loi ou l'article 8 Vous en donne le droit, Vous ne pouvez pas :
+   a) vendre, louer ou prêter le Programme ;
+   b) distribuer un Programme modifié ;
+   c) supprimer ou contourner le contrôle de licence, recommencer la période
+      d'essai, fabriquer ou distribuer des Fichiers de Licence, ou aider
+      d'autres personnes à le faire ;
+   d) supprimer les mentions de droit d'auteur et de licence ;
+   e) décompiler ou désassembler le Programme.
+   Rien dans ce contrat ne limite les droits qu'un contrat ne peut pas
+   écarter, en particulier la sauvegarde, l'observation et l'étude du
+   Programme, et la décompilation à des fins d'interopérabilité (article
+   L122-6-1 du code de la propriété intellectuelle). L'Auteur se réserve le
+   droit de corriger les erreurs.
+
+8. LOGICIELS ET MODÈLES DE TIERS
+   Le Programme utilise des bibliothèques d'autres auteurs, énumérées avec
+   leurs licences dans le fichier THIRD-PARTY.txt. Ces licences s'appliquent
+   à elles et l'emportent sur ce contrat. En particulier, le Programme
+   utilise la bibliothèque Motif (libXm), couverte par la licence GNU LGPL,
+   dont une copie est fournie. Vous pouvez remplacer cette bibliothèque par
+   une version modifiée. À cette fin, Vous pouvez modifier le Programme pour
+   Votre propre usage et en faire l'ingénierie inverse pour mettre au point
+   ces modifications.
+   Les modèles et données de composants des fabricants leur appartiennent et
+   sont soumis à leurs propres conditions.
+   ngspice et asco sont des programmes distincts. Ils ne font pas partie du
+   Programme.
+
+9. ABSENCE DE GARANTIE
+   LE PROGRAMME EST FOURNI GRATUITEMENT ET « EN L'ÉTAT ». DANS LA MESURE
+   PERMISE PAR LA LOI, L'AUTEUR NE DONNE AUCUNE GARANTIE, EXPRESSE OU
+   IMPLICITE, NOTAMMENT DE QUALITÉ MARCHANDE, D'APTITUDE À UN USAGE
+   PARTICULIER OU D'ABSENCE DE CONTREFAÇON.
+   LES RÉSULTATS DE SIMULATION SONT DES ESTIMATIONS. VOUS DEVEZ VÉRIFIER UN
+   PROJET PAR D'AUTRES MOYENS, EN PARTICULIER PAR LA MESURE, AVANT DE VOUS Y
+   FIER. LE PROGRAMME N'EST PAS DESTINÉ À DES DÉCISIONS DONT DÉPEND LA
+   SÉCURITÉ DES PERSONNES.
+
+10. RESPONSABILITÉ
+   DANS LA MESURE PERMISE PAR LA LOI, L'AUTEUR N'EST PAS RESPONSABLE DES
+   DOMMAGES INDIRECTS, NI DES PERTES DE PROFIT, DE DONNÉES OU DE PRODUCTION,
+   DUS À L'UTILISATION DU PROGRAMME, À SON EXPIRATION OU AU REFUS D'UN
+   FICHIER DE LICENCE, MÊME SI L'AUTEUR A ÉTÉ AVERTI DE LEUR POSSIBILITÉ.
+   Rien dans ce contrat n'exclut la responsabilité en cas de décès ou de
+   dommage corporel, de dol, de faute intentionnelle ou de faute lourde, ni
+   toute autre responsabilité que la loi interdit d'exclure. Si Vous êtes
+   consommateur, Vous conservez tous les droits que Vous donne la loi de
+   Votre pays de résidence.
+
+11. DONNÉES PERSONNELLES (RGPD, règlement (UE) 2016/679, et loi 78-17)
+   Responsable du traitement : l'Auteur, à l'adresse ci-dessus.
+   Ce que fait le Programme sur Votre Machine. Il lit l'identifiant que le
+   système d'exploitation a donné à l'installation et en calcule un Code
+   Machine par une fonction à sens unique. Le code ne permet pas de retrouver
+   l'identifiant. Le Programme ne le fait que pour vérifier un Fichier de
+   Licence et pour écrire une demande de licence, à Votre demande. Au premier
+   démarrage sans Fichier de Licence, il écrit dans Votre dossier de
+   configuration (~/.config/xmds) un petit fichier texte avec le Code Machine,
+   la Version et la date, pour savoir quand l'essai se termine. Quand Vous
+   acceptez ce contrat, il en écrit la date dans un second fichier de ce
+   dossier. Ces fichiers restent sur Votre Machine. Le Programme n'envoie
+   rien : pas de statistiques d'usage, pas de contact avec un serveur.
+   Ce que contient une demande de licence. La version du programme, sa date
+   de compilation, le Code Machine et les fonctions demandées. Vous voyez le
+   texte complet avant qu'il soit écrit. Il ne contient ni nom
+   d'utilisateur, ni nom de machine, ni adresse réseau, ni numéro de série.
+   Vous décidez de l'envoyer ou non, et Vous l'envoyez Vous-même.
+   Ce que l'Auteur reçoit et conserve. La demande, ainsi que l'adresse
+   électronique et le message avec lesquels Vous l'envoyez. Vous n'êtes pas
+   tenu de donner Votre vrai nom. Le Code Machine est traité comme une donnée
+   personnelle, car il arrive avec une adresse.
+   Finalité et base légale. Établir, envoyer et renouveler le Fichier de
+   Licence : exécution de ce contrat (article 6(1)(b) du RGPD) ou, si Vous
+   écrivez pour un organisme, intérêt légitime de l'Auteur à répondre et à
+   gérer les licences (article 6(1)(f)). Sans ces données, aucun Fichier de
+   Licence ne peut être établi ; l'essai et le visualiseur n'en demandent
+   aucune.
+   Durée. Messages : effacés au plus tard un an après l'expiration du Fichier
+   de Licence. Registre des licences (numéro, Code Machine, fonctions,
+   dates) : cinq ans après l'expiration, délai de prescription de droit
+   commun.
+   Destinataires. Personne, sauf le fournisseur de messagerie de l'Auteur :
+   <<nom, pays, et garanties s'il est hors de l'Union européenne>>. Les
+   données ne sont jamais vendues et ne servent ni à la publicité ni à des
+   décisions automatisées.
+   Vos droits. Accès, rectification, effacement, limitation, portabilité et
+   opposition, par un message à l'adresse de contact ; la réponse vient dans
+   un délai d'un mois. Vous pouvez aussi donner des directives sur le sort de
+   Vos données après Votre décès. Vous pouvez adresser une réclamation à la
+   CNIL (www.cnil.fr) ou à l'autorité de Votre pays.
+   Ces droits et ces règles valent pour tous les utilisateurs, y compris aux
+   États-Unis.
+
+12. DONS
+   Vous pouvez soutenir ce travail par un don : <<adresse de la page de dons>>.
+   Un don est volontaire. Ce n'est pas un prix : il ne donne ni licence, ni
+   fonction, ni assistance, ni priorité, ni autre avantage, et l'absence de
+   don n'a aucune conséquence. Les demandes de licence sont traitées sans
+   tenir compte des dons.
+   L'Auteur est un particulier et non un organisme d'intérêt général : un don
+   n'ouvre droit à aucune réduction d'impôt, ni en France ni aux États-Unis.
+   Le service de paiement traite les données du paiement selon ses propres
+   conditions.
+
+13. FIN DU CONTRAT
+   Vous pouvez mettre fin à ce contrat à tout moment en effaçant le
+   Programme. Si Vous y manquez gravement sans y remédier dans les 30 jours
+   d'une mise en demeure, l'Auteur peut y mettre fin. Les articles 6, 9, 10,
+   11 et 14 restent en vigueur. Vos droits sur Vos Fichiers ne sont jamais
+   affectés.
+
+14. LOI, LANGUE, DISPOSITIONS GÉNÉRALES
+   Ce contrat est soumis au droit français, à l'exclusion de la Convention
+   des Nations unies sur les contrats de vente internationale de
+   marchandises. Si Vous êtes consommateur, Vous conservez aussi la
+   protection de la loi impérative de Votre pays de résidence et Vous pouvez
+   saisir ses tribunaux. Les litiges avec des utilisateurs professionnels
+   relèvent des tribunaux de <<ville>>, France.
+   Si une clause est nulle, les autres restent en vigueur.
+   Vous devez respecter les règles de contrôle des exportations qui Vous
+   concernent.
+   Pour les utilisateurs en France, le texte français prévaut ; pour tous les
+   autres, le texte anglais.
