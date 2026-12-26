@@ -4,7 +4,11 @@
 xMDS is an RF and microwave circuit design system built with X11/Motif,
 using ngspice as its simulator.
 
-Version 3.3g. The full manual with a step‑by‑step tutorial is
+Version 4.0a. 
+
+A license is required, but free of charge. No personal information is required
+
+The full manual with a step‑by‑step tutorial is
 `xMDS_manual.pdf` 
 
 **author: Thierry Scordilis 1994-2026**
