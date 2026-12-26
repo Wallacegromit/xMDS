@@ -1,29 +1,6 @@
-==============================================================================
- xMDS LICENSE AGREEMENT                          (version française plus bas)
- DRAFT 5 - December 2026 - to be reviewed by a lawyer before publication
- The parts between << >> are to be filled in.
-==============================================================================
-
  Copyright (c) 1994-2026 Th. Scordilis. All rights reserved.
  Contact: thierry.scordilis@gmail.com            
  Postal address: 155 allee du 19 mars 1962-38340 Voreppe-France
-
-IN SHORT (this summary is not part of the agreement)
-
-  * xMDS is free of charge, for private and for professional use.
-  * Each version works completely for a trial of two months, from its first
-    start on a machine. The version is the number before the dot: 4.0a and
-    4.1b are the same version, 5.0a is a new one.
-  * After the trial you need a license file for this version. It is free,
-    and it is made for one machine, not for a person.
-  * With it You go on using this version. A new version has a new trial and
-    needs a new license file.
-  * Without a license file, a build ends two years after its build date.
-  * Without a license file xMDS becomes a viewer: your designs still open
-    and print. They are never changed, locked or deleted.
-  * xMDS sends nothing over the network, to the Author or to anyone else.
-  * Donations are welcome and give no right or advantage.
-
 
 PART A - AGREEMENT (ENGLISH)
 
@@ -205,8 +182,6 @@ PART A - AGREEMENT (ENGLISH)
 
 ==============================================================================
  CONTRAT DE LICENCE xMDS
- PROJET 5 - décembre 2026 - à faire relire par un avocat avant publication
- Les parties entre << >> sont à compléter.
 ==============================================================================
 
  Copyright (c) 1994-2026 Th. Scordilis. Tous droits réservés.
