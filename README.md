@@ -6,6 +6,8 @@ using ngspice as its simulator.
 
 Version 4.0a. 
 
+[full screen](screenshots/screenshot7.png)
+
 A license is required, but free of charge. No personal information are required. A trial period of 2 month is already included.
 
 The full manual with a step‑by‑step tutorial is
