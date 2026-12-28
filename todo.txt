@@ -1,0 +1,608 @@
+$Id: todo.txt,v 1.30 2026/12/28 14:03:48 scordilis Exp $
+
+==========================================================================
+TO DO    ([3.3g]: the version whose list the item comes from)
+==========================================================================
+
+admin:
+======
+
+[_] DN-007: ownership and rights, compoenet model not to be reditributed, and library put aside
+
+for IC:
+=======
+
+general:
+========
+[_] check the panel on a small screen (not tested: no X server here) [3.1c]
+[_] manual: calculator screenshot with the Hc field [3.1b]
+
+
+markers:
+========
+
+xsmith:
+=========
+
+ngspice:
+========
+[_] TRAN: frequency-dependent loss (only R dc today) [3.2a]
+[_] when some touchstone file contains too much point, need to have the ability to downsample the file
+
+
+layout:
+=======
+[_] snap two object, except if they are locked
+
+xmom:
+=========
+[_] xmom: a change of width along y is not the same as along x: a step
+    0.8 / 1.2 mm on 0.635 mm er 9.9 turned by 90 deg changes S by 0.02 at
+    1 GHz, 0.17 at 5 GHz; a cross with W2 0.8, W4 1.2 mm by 0.11 and 0.61.
+    Along x it agrees with the circuit. Plain lines are the same both ways
+[_] xmom: the coupling of an air bridge with the metal under it (a
+    few fF over the turns of a spiral; 3.3d models the bridge alone)
+[_] xmom: a curved or oblique strip comes out electrically short and of
+    a low impedance (lower inductance per length), in 3.3a as in 3.3b:
+    a 180 deg MCURVE R 6 mm on 0.5 mm FR4 leads the circuit by 11 deg
+    at 1 GHz, 77 deg at 6 GHz, S11 -15 dB against -49 dB; 90 deg R 6 mm
+    4.9 deg, 180 deg R 3 / 12 mm 5.7 / 21.8 deg at 1 GHz: the error
+    goes with the arc length, energy is conserved (it is reflection),
+    and it is converged in -n (3, 5, 9) and -stair (0.05 mm, 20 um):
+    not the step size. Suspects: the bases across contacts between
+    offset steps (their length and the free shift along the contact),
+    the charge of the cells along a stair edge. The radial stubs
+    (oblique fan edges) show it too: their notch moves up (AN-011).
+[_] xmom: the same error on the V of a VTEE: 0.1 mm deep in a 1.85 mm line
+    (RO4003C) it changes S11 by 0.18 at 10 GHz, 0.5 mm by 0.19, with the
+    sign of a lower L; 0.02 mm (no step in the mesh) by 0.001 [4.0b]
+[_] xmom: the side walls of the box (cavity Green function) [3.1b]
+[_] xmom: show the field of the cuts in the current view [3.1a]
+[_] xmom: a port or a via over a cut (its source against the ground) [3.1a]
+[_] xmom: compute the far field of a structure, either 3D or 2D slices
+
+xfilter:
+========
+[_] xfilter: EM correction from the result of xmom (DN-006, phase 3) [3.3g]
+[_] xfilter: coupled lines, why xmom and the circuit differ (DN-006) [3.3g]
+[_] xfilter: pads and vias of the SMD capacitors in the model (AN-012) [3.3g]
+[_] xfilter: open and quarter-wave stubs, hairpin, band-stop (phase 4) [3.3g]
+[_] xfilter: the panel inside xMDS (phase 5) [3.3g]
+
+xpatch:
+=======
+[_] xpatch: far field from xmom, instead of two slots (needs complex currents)
+    [4.0b]
+[_] xpatch: rows in the E plane, 2 x 2, coaxial probe, two layers [4.0b]
+[_] xpatch: an antenna built and measured [4.0b]
+
+microstrip parts:
+=================
+[_] BOX: Q of the cavity modes (walls, tan d) [3.2a]
+[_] lossy inductance of the discontinuities; dispersion of the lines [3.2a]
+[_] MDRT: the puck off the middle of the line [3.1e]
+[_] MDR: a spacer under the puck; the HE11d and TM01d modes [3.1d]
+[_] MDR: check the coupling against a measurement or a 3D solver [3.1d]
+[_] BONDW: the lid in the bond wire model [3.1b]
+
+noise:
+======
+[_] Touchstone parts inside sub-designs (noiseless now) [3.2c]
+[_] xmom results as noisy data (Bosma from the .s2p it writes: works
+    if used as a Touchstone part) [3.2c]
+[_] more than 12 terminals [3.2c]
+[_] Temp per part, antenna temperature at a port [3.2b]
+[_] check NF at the fitted Gopt in every run (now: residual + Lange) [3.2b]
+[_] nmcirc(), vswrcirc(), gms(); Gs assistant; matching synthesis [3.2b]
+[_] noise goals of the optimizer, noise in Monte Carlo (should work
+    on NS datasets: to test) [3.2b]
+
+RF system pages:
+================
+[_] transmitter chains (PA, EVM/ACLR at the output) - DN-002 left them out
+    [3.3a]
+[_] ENVSIM: diversity branches, a real receiver (synchronization) [3.3a]
+[_] L5 FSK/GFSK with filtered noise beats the white-noise L4 formula by
+    1-2 dB (correlated noise in the two tone correlators): document or
+    model [3.3a]
+[_] Monte Carlo and parameter sweeps of a system page (batch path works
+    through sim_run_batch; untested) [3.3a]
+
+==========================================================================
+DONE, by version
+==========================================================================
+4.0c
+[x] displays: the middle button removes the marker under the pointer, else the
+    last one (the right button opens the menu)
+[x] the version in the title of the main window: xmds, xsmith, xfilter, xpatch
+
+4.0b
+[x] licence.txt fill in the << >> fields, and after remove the DRAFT and PROJET
+[x] lic/author.h : LIC_DONATE to be replaced
+[x] VTEE, microstrip T junction with a V notch in the edge opposite to the
+    branch (Wv, Dv): model (fit on a quasi-static solution), artwork,
+    designs/uw/MS/vtee.dsn, make test
+[x] ARTWORK: buttons on the left side (ZI ZO ZF LB DI MH CU); LB (t) shows or
+    hides the component labels
+[x] ARTWORK: MEASURE (d), distances snapped to corners, edges and holes
+[x] AppImage: the examples without the report folders (nor .res, .cur, as
+    before)
+[x] SUB: Pins, the side of each port on the symbol, as for XCKT;
+    designs/uw/BPF/sub_pins.dsn, make test
+[x] manual: the mesh of xmom and all its options, with a convergence study
+[x] designs/uw/ANTENNA/patch_2g45.dsn, 2.45 GHz patch
+[x] application note AN-015 (patch, array of four, time of the EM runs),
+    designs/uw/FEED/final_opt.dsn
+[x] VSW: voltage controlled switch, Lumped group (a resistor: the S element of
+    ngspice is always open in AC and SP); designs/uw/GEN/vsw_switch.dsn
+[x] xpatch, new tool (method of AN-015): patch antennas, 1, 2 or 4, tuned with
+    xmom, estimate of the radiation, export to xMDS; TOOLS > Patch Antenna
+    Tool, SET > xpatch Path, XMDS_XPATCH; in make all, install, test, clean and
+    in the AppImage
+[x] license feature XPATCH (ALL has it); the tuning needs ART and EM too
+[x] xsmith: band view, load from a Touchstone file (DN-005, phase 4); -band;
+    example4.xsm (a slot antenna)
+[x] xsmith: the panel inside xMDS (DN-005, phase 5): TOOLS > Smith Chart
+    Window, load from a simulation, network sent to the circuit page
+[x] xsmith: a resistor as an element, in series or in parallel
+[x] xsmith: the loss of a line in the SPICE netlist
+[x] xsmith: the admittance grid is off at the start (View > Admittance Grid)
+[_] xmom: no far field (pattern, gain); xpatch and AN-015 estimate them
+==========================================================================
+4.0a
+[x] licensing (DN-007): a trial of two months for each version, then a
+    license file for one machine, signed (Ed25519); a build ends after two
+    years without one; viewer mode of xmds, xmom, xsmith, xfilter; HELP >
+    License, -license, -license-request, -license-install; lic/
+[x] compile switch: make LICENSING=no, or local.mk; make test-both
+[x] INSTALL for the users (AppImage only), BUILD for the author
+[x] LICENSE.txt, a draft: fields << >> to fill, review by a lawyer
+==========================================================================
+3.3g
+[x] xfilter, new (DN-006): low-pass, high-pass, band-pass filters from
+    their requirements; Butterworth, Chebyshev, inverse Chebyshev, elliptic,
+    Bessel; L and C, microstrip or both, nine realisations; preview,
+    refinement with the models of xmds, .xfl files; exports: xMDS design
+    (VAR, SP, GOAL, OPTIM, MONTE), SPICE, Touchstone, PostScript
+[x] make check in xfilter, called by make test
+[x] pin 1 of the microstrip parts marked by a slant; numbers clockwise
+[x] MCROSS, cross junction of two microstrip lines (Garg and Bahl), its
+    artwork, designs/uw/MS/cross_stubs.dsn
+[x] xsmith and xfilter: fonts and colours of xmds
+[x] application note AN-012, designs/uw/LPF/lpf_xfilter.dsn
+[x] application note AN-013 (xsmith), designs/uw/MATCH
+[x] application note AN-014 (xfilter, L and C), designs/uw/BPF/bpf100.dsn
+[x] promotional flyers of xsmith and xfilter
+==========================================================================
+3.3f
+[x] xsmith written again from scratch (DN-005): matching networks from the
+    load to the source, L, C, lines, stubs; the ends of the paths are
+    dragged on the Smith chart; any source impedance; Q and line losses as
+    in xmds; undo; .xsm files; exports: xMDS design, SPICE, PostScript
+[x] make check in xsmith, called by make test
+==========================================================================
+3.3e
+[x] right-button menus in every window (circuit page, display, artwork,
+    text windows, title bars, desktop): the commands of the window, then
+    every menu of the main window as a sub-menu (FILE, MENU, WINDOW,
+    PERFORM, SET, SELECT, INSERT, EDIT, UNDO, HARDCOPY, TOOLS, HELP);
+    the menus of the bar, of FILE and of the artwork now come from tables
+    shared with the right-button menus
+[x] "pin" (the tear-off line of the menu): the menu stays open as a
+    small window for further use
+==========================================================================
+3.3d
+[x] AppImage: bin/xMDS-3.3d-x86_64.AppImage (link xMDS.AppImage), make
+    appimage (appimage/build.sh, AppRun, runtime-x86_64, xmds.png):
+    xmds, xmom, xsmith relinked with RPATH $ORIGIN/../lib, libraries but
+    the excludelist (Motif, Xt, Xmu, Xft, Xrender, jpeg, png, bsd, gomp),
+    man pages, PDFs, designs without results and Johanson S sets; 14 MB,
+    glibc >= 2.29; ngspice and asco from the PATH
+[x] xmom: air bridges (layer BRIDGE) that are not the wires of a part:
+    a B_GAP basis out of the cell under one end, back in the cell under
+    the other, load R + jwL (flat strip, GMD 0.2235 (w + t), at
+    -hbridge = 0.1 mm above the metal, less its image; R l/(sigma w t)
+    with the skin effect); report lists them; spiral: 24.7 nH at
+    100 MHz (open before); bridged gap: as the lines with ~0.6 nH
+    (0.75 nH bridge less the gap C and the overlap)
+==========================================================================
+3.3c
+[x] resize box at the bottom right corner of the internal windows
+    (mdiGrip: raised square, diagonal ridges, lit under the pointer,
+    flat when maximized); wider bottom border strip, also a resize zone
+==========================================================================
+3.3b
+[x] xmom mesh of oblique edges (spirals, rings, curves, radial stubs):
+    runs of oblique edges cut into steps within a quarter of the local
+    width (between min(wmin/4, dmax/20) and dmax/4), runs broken at corners > 30 deg,
+    fine near their ends; step ends of neighbouring runs snapped
+    together; a step keeps its level when another polygon cuts it
+[x] intervals with a staircase end split at the edges along x inside
+    them: a straight strip under a curved piece stays one rectangle;
+    rectangles also touch along y (hadj: conform of the x lines, bases,
+    free sides, pieces)
+[x] steps side by side keep their own lines (no slivers), bases joining
+    the cells that overlap most (as old within 0.5 dB / 7.5 deg on a
+    180 deg curve at 6 GHz; mc_lc_filter_cpwg, opt_lc_lpf as 3.3a within 0.03)
+[x] spiral_radial_filter 99751 -> 3898 cells (181658 -> 7967 unknowns),
+    ms_shapes 46616 -> 1940, ratrace 6796 -> 1143, spiral_rstub 13095 ->
+    888; Manhattan layouts bit-identical; make test: xmom stairs
+[x] minimum step min(wmin/4, dmax/20): the apex of a radial stub on a
+    wide line (two-stub line at 6 GHz: -6.25 dB, converged -6.4 dB;
+    3.3a -5.3 dB)
+[x] docs: manual (mesh, table, limit of curved strips, history), man
+    page (LIMITS), README, designs/README, promos xmds (page 3: System
+    group, 89 parts; page 4: 3.1b to 3.3b) and xmom (page 4: curved
+    layouts), application note AN-011 curved_mesh
+==========================================================================
+3.3a
+[x] DN-002 implemented (sysview): System palette (SYSSRC CHANNEL ANT
+    SYSFILT AMP MIXER LO VGA ATTEN ADC SYSRX; BUDGET SPURS MODCALC ENVSIM),
+    system pages computed by xMDS (no ngspice), circuits through SUB
+    (S2P + noise parameters by xmds -touchstone, cached by mtime)
+    src/sys.h sysnet.c budget.c spurs.c modcalc.c channel.c envsim.c
+[x] L1-L2 BUDGET: Friis with image noise (T/T0 per net, signal and image
+    band), IIP3/IIP2/P1dB cascade, sensitivity, SFDR, DR, AGC, mismatch,
+    sweeps freq/level; DN-002 chain a 7.33/8.62 dB, b 4.40, c 3.82 dB
+[x] L3 SPURS: m.LO +- n.RF table, SRR, spur chart, blockers (IM3,
+    reciprocal mixing, selectivity, image, Rapp compression, 3 dB level,
+    IM3 pair level: -37.3/-54.2/-42.0 dBm as DN-002)
+[x] L4 MODCALC: OOK ASK FSK MSK GFSK (CPM d2min, kappa(BT)) BPSK QPSK
+    OQPSK 8PSK DQPSK 8DPSK QAM; Marcum Q1 as a Poisson mixture (fast);
+    fading Rayleigh/Rician/Nakagami, MRC/selection, outage, shadowing;
+    EVM budget; ranges; band power limits
+[x] channels: free, two-ray, log-distance, Hata (126.4/116.5/97.9 dB),
+    COST-231 (137.0 dB), P.1238; bands SRD433 SRD868 ISM2G4 SRD5G8 BT BLE
+    BLE2M ("MDAQ" read as M-QAM; 5.7 GHz: the 5725-5875 MHz SRD band)
+[x] ANT: iso dipole monopole patch, text file, NEC2c RADIATION PATTERNS
+    (VERTC/HORIZ and MAJOR/MINOR), MEG in the angular spread
+[x] L5 ENVSIM: waveforms, tapped delay line + sum of rays (Doppler,
+    pattern), chain (FFT filters, noise, Rapp AM/AM AM/PM, phase noise,
+    ADC), ideal receiver (coherent, differential, envelope with the
+    Rician-optimal threshold, two tone correlators for CPM); BER with
+    Wilson interval against L4
+[x] Dataset xlab (stage names): .res round trip, RECT x axis, TABLE,
+    PSTricks; CK_SYS kind; ADC full scale renamed Pfs (Fs/FS collided:
+    parameter names are case-insensitive)
+[x] xmds -budget -spurs -modcalc -envsim -system; -touchstone prefers a
+    2-port dataset with noise; GUI Monte Carlo/sweep refused on a system
+    page
+[x] designs/sys (9 designs, NEC2c files from nec2-rs, MIT), make test:
+    budget, channel, envelope, antenna, SUB
+[x] AN-010: application note on a system page (doc/app_note/sysview,
+    doc/xMDS_AN-010_sysview.pdf); figures from xmds -<ctl> ... -data
+[x] -data on the system batch commands: the datasets as columns
+[x] MODCALC: up to 16 schemes (13 listed in AN-010)
+
+==========================================================================
+==========================================================================
+3.2c
+[x] engine A (DN-003 phases 2-3, src/noisea.c), the default: hybrid,
+    ngspice n-port (sp + n^2 .noise runs, quadrature node) + native
+    Touchstone parts (noise block, Bosma for passive data, clamped when
+    measured data are a little non-passive), exact noise parameters
+[x] nc(part) shares from ngspice's device contributions + Touchstone,
+    check vector (A against ngspice); port terminations named P2...
+[x] NOISE Engine A|B; Temp blank = design temperature (OPTIONS / 27 C)
+[x] 07_noise: engine A, filter noise included (4.35 dB), shares display
+[x] make test: pad A and B, LNA 4.35 dB, S2P cascade = Friis
+
+==========================================================================
+3.2b
+[x] NOISE controller (DN-003 phases 0-1): engine B, ngspice .noise at
+    15+ source impedances, Lane fit (src/noiseb.c, src/noisepar.c):
+    nf te nfmin gopt yopt zopt rn ga gassoc nmeas nmeasmin lange fitres
+    onoise inoise, with the S-parameters; nf()/nfcirc()/gainin() on it
+[x] ngspice traps: .noise keeps hertz of the last ac (ac before each
+    point); hertz-dependent resistors noiseless (hertz -> param nzhz,
+    alterparam + reset)
+[x] xmds -noise design.dsn [dataset]; Touchstone export: noise block
+[x] reference resistances of the Touchstone models noisy=0
+[x] designs uw/GEN/noise_pad, uw/bfg410/07_noise; make test check
+[x] engine A (DN-003 phases 2-3): done in 3.2c
+
+==========================================================================
+3.2a
+[x] losses: MSUB TanD, Sigma, T, Rough; every microstrip line lossy
+    (Wheeler incremental inductance + skin effect + DC resistance +
+    Hammerstad roughness; tan d weighted by the filling factor), as
+    sections T - R(f) - G(f) - T, at most 20 deg at the top of the sweeps
+[x] fringe / junction / pad capacitances: G = w C tan d_eff; MICAP
+    finger resistance; MVIA skin effect; MCLIN losses per mode
+[x] TLIN, TLOC, TLSC: A (dB at F), AMode sqrt | prop | const
+[x] xmom: Sigma, T, Rough of the MSUB, -rough; EM dialog defaults
+[x] microstrip calculator: losses; report: losses of the substrate
+[x] xsmith 1.3: Q of L and C, loss of lines and stubs (Ctrl+=)
+[x] example MS/lossy_line, make test check
+
+==========================================================================
+3.1e
+[x] MDRS: the MDR with both pins on the same side (line 2 the same way,
+    its transformer reversed)
+[x] MDRT: the puck beside one line, a band-stop: Qext = 2 Z0/(w0 Lm),
+    flux without weighting (src/dielres.c: DRGeom.thru)
+[x] designs/uw/MS/dielectric_resonator_same, _stop; AN-009 section 5;
+    make test checks
+
+==========================================================================
+3.1d
+[x] MDR (Microstrips): cylindrical dielectric resonator between two lines
+    on opposite sides (R, Hd, Er, S, W, L; hidden Lo, Tand, Q);
+    src/dielres.c: TE01d by Kajfez's closed form times the shift of the
+    dielectric waveguide model (Itoh-Rudokas: substrate, ground, lid);
+    coupling Lm = Phi^2/(2W) from the polarisation rings and their
+    images, Qext = Z0/(w0 Lm); netlist: lines, ideal transformers (E, F),
+    a shared parallel RLC; artwork: the lines and the puck on PARTS;
+    dialog note; xmom: the puck left out with a warning
+[x] designs/uw/MS/dielectric_resonator: 9.42 GHz band-pass; application
+    note AN-009 (doc/app_note/dielectric_resonator)
+[x] schematic: the hidden parameters of an MSUB (Hc) only when set
+
+==========================================================================
+3.1c
+[x] Components panel: the part icons in a scrolled window (paletteSW,
+    XmAUTOMATIC, scroll bar as needed) down to the bottom of the panel, so
+    every part of a long group is reachable on a short screen; the wheel
+    over the icons scrolls them; a new group starts at its top
+
+==========================================================================
+3.1b
+[x] BONDW (Microstrips): N bond wires between two pads, L over the
+    ground plane and R of the skin effect (units.c bondwire_calc); drawn
+    with its wires (layer BRIDGE) and optional pads; xmom: an inductor
+    between its pads
+[x] SMDPAD (Microstrips): W x L pad, pin 1 at the centre, pin 2 at the
+    middle of a side
+[x] application note AN-007 (doc/app_note/wire_bounding): bond wire and
+    SMD pad, circuit against xmom; designs/uw/MS/wire_bounding
+[x] HARDCOPY menu: schematic, layout and displays in one PDF, no header
+    or footer; xmds -hardcopy; hardcopy.tex kept in the report directory
+[x] MSUB hidden Hc: cover (lid) above the substrate; Z0 / Eeff corrected
+    by a 2D quasi-static spectral solver (units.c microstrip_qs), even
+    and odd for coupled lines; the line calculator takes Hc
+[x] xmom: the lid in the Green functions (green.c, -hc); bit-identical
+    without a lid
+[x] BOX (Microstrips): shielding box W x L, its cavity modes with the
+    substrate and the lid (boxmode.c): netlist comments, warning when in
+    the sweep, dialog note, report, dashed lines on the graphs; xmom
+    lists them and checks that the metal fits in the box
+[x] designs/uw/MS/box_lid: line in a 40 x 20 mm box, lid 2 mm
+[x] application note AN-008 (doc/app_note/box_lid): the lid, circuit
+    against xmom (Z0, Eeff, S11, Hc 0.5 to 2 mm), the cavity modes against
+    the lid height and the box size
+[x] xmom: the cover in the header of the Touchstone file; man page: -hc
+    takes a unit (2mm)
+
+==========================================================================
+3.1a
+[x] MLINNG, MEANDERNG: line and meander with no ground underneath, an
+    inductor: L (Greenhouse: self + mutual of the straight segments of
+    the centre line, units.c ngstrip_calc) and R(f); Gap: the ground
+    plane cut around them, layer GNDCUT (DXF, GDS 9), cleared in Gerber
+    B_Cu, kept out of the pours; the dialog shows L as it is typed; the
+    netlist gives the frequency limit of the lumped model
+[x] SPIRAL with Hg = 0: the ground cut under it too (GNDCUT around its
+    copper, bridge and pad, new hidden parameter Gap, 1 mm)
+[x] xmom: the ground cuts (GDS 9) modelled with magnetic currents
+    (equivalence: cut closed, +M above, -M below, air below); block
+    system [Z, C; C^T, -Y] (symmetric), Y from the TL admittances of the
+    slab above + closed form below (green.c sommerfeld_cut, images_cut),
+    C in the divergence form (div f curl g KE - curl f div g KH): no
+    false resonances between loops of metal and cut; the currents of
+    ports, gaps and vias use the (f x g) KV form (their edge charge);
+    -cutcell, -nocut; check: 20 x 1 mm slot notch 5.45 GHz whatever the
+    mesh, passive everywhere
+[x] EM options: Cut cells (-cutcell); MLINNG hidden Offset (the cut
+    across the strip: a slot fed off its centre)
+[x] designs/uw/SLOT/slot_antenna: 2.45 GHz microstrip-fed slot antenna
+    (MLINNG L 5mm Gap 21.4mm Offset 19.5mm, MLOC stub 12.6mm, FR4 1.6mm):
+    circuit |S11| = 1, xmom -25 dB at 2.45 GHz, -10 dB 2.31-2.59 GHz
+[x] promotional papers (doc/promo) for 3.1a: ground cuts, slot antenna
+
+3.0f
+[x] macOS: build and try xmds, xmom, xsmith (os.mk)
+[x] ARTWORK > EDIT: copper pours (z: draw the outline, or the whole
+    board) on a net (GND, a net name, a pin R1.2) with a clearance to
+    the copper of the other nets, islands removed or kept; vias (V)
+    with a net, hole, ring and clearance; e: properties, Del: delete;
+    moved, turned, locked, grouped like the elements; POUR / VIA lines
+    of the design file; each copper shape of the artwork knows its net;
+    HOLE layer (drill of a via not on GND), Gerber: ring of each via,
+    clearance in the ground plane; xmom runs without the whole-board pours;
+    for xmom the pours have square clearance corners and GDS datatype 1:
+    fine cells at their edges, up to 3x longer inside (xmom -pour F,
+    Pour cells in the EM options); xmds -gds ... -em writes that GDS
+[x] xmom: parts side by side (their outline boxes touching at a side or
+    a corner, as a series L between two shunt C) were grouped into one
+    outline, and each took the two largest pieces of metal of the group
+    as its pads: the parts were between the wrong pads (designs
+    uw/MS/mc_lc_filter_cpwg, uw/bfg410/*).  A PARTS shape with a part
+    name inside is now a whole outline, never grouped (model.c outlines)
+[x] MEANDER: the edit dialog shows the trace length and the size as
+    they are typed; MEANDERBOX: W, Len, BoxL x BoxW, Smin, Corner -> the
+    fewest runs that reach Len filling BoxW, runs cut to Len exactly
+    (units.c meander_fit), shown live in the dialog; modelled and drawn
+    as MEANDER
+[x] ARTWORK, the current shown: Left / Right arrows step the frequency
+    (Shift: 10 at a time; stopped at the average and the last), [ ] as
+    before (round the ends); the arrows move the selection otherwise
+[x] TMPDIR with a trailing '/' gave paths with '//', and a TMPDIR that
+    is not a writable directory stopped -touchstone, -report, Monte
+    Carlo and sweeps: one tmp_root() (sim.c) strips the trailing '/'
+    and falls back to /tmp, used by sim.c, monte.c, report.c,
+    touchstone.c
+[x] Makefiles: the system (OS = linux / macos, uname -s; make OS=macos
+    to force it) and its build settings in os.mk at the top, included
+    by every Makefile: X11INC, X11LIB, OMP, OMP_LIBS, APPDEFDIR; macOS
+    defaults: XQuartz + Homebrew (openmotif, libomp), not tried yet;
+    make os shows them; Linux builds with the same commands as before
+
+3.0e
+[x] XCKT (Misc): an external SPICE subcircuit, File + Model (.subckt,
+    NAME@SECTION) + Section + Params; its pins are the nodes of the
+    .subckt, labelled with their names (spicelib.c: xckt_def_for, like
+    the SUB of hier.c); X line and .include/.lib in netlist.c;
+    Browse... lists the subcircuits; no artwork
+[x] XCKT Pins: the side of each node (L= R= T= B=, names or numbers,
+    - for an empty place), e.g. L=inp,-,inn R=-,out T=vcc B=vee
+[x] CVS: Id / Log keywords in every source, Makefile, man page, LaTeX,
+    X resource, SPICE and design file; a saved .dsn keeps its '#' lines
+    above the design and after END (design.c, Design.cvs_head/tail);
+    the report writes them in its .tex, Makefile and .cir (report.c);
+    in C the keywords are spelled CVS_ID / CVS_LOG ("$" "Id$")
+
+3.0d
+[x] ARTWORK > EM > Export S-Parameters...: the result of the last run to
+    a Touchstone file of a given name
+[x] fixed: no keyboard in the dialogs after an xmom run (Motif's link
+    with ibus stuck when ibus answers late), crash when ibus stops: the
+    input method is now the one built in Xlib (@im=local, main.c)
+
+3.0c
+[x] S1P, S2P: Pkg can be a GDSII file (gdsin.c): its layout in the
+    artwork, the exports and xmom; Pads = names of its ports, Layers =
+    its layer numbers; example SNP/snp_gds.dsn
+[x] xmom: adaptive sweep (-fa, -fal, -ds11, -ds21, -fs; afs.c): an
+    interval where S11 or S21 changes by more than a given number of dB
+    is halved, up to a maximum of points; "Frequencies" menu in the form
+    of ARTWORK > EM (SP block, fixed, adaptive)
+[x] WINDOW > Reset Position: every window in a cascade, none larger than
+    the desktop (after a change of screen size)
+[x] displays: a trace drawn as its points only, with a symbol (x + o
+    square diamond triangle dot): "Draw as" in the trace dialog, STYLE
+    line of the design file, also in the design report
+
+3.0b
+[x] components panel: T-Lines = the ideal lines (TLIN, TLOC, TLSC); new
+    group Microstrips with every M part (MSUB ... SPIRAL)
+[x] MOPEN: open end of a strip, C_end of Kirschning-Jansen-Koster to
+    ground (no copper in the artwork)
+[x] MVIA: via hole to ground, L of Goldfarb-Pucel + R of the plating;
+    artwork: square pad + via (drill file, xmom)
+[x] MABEND: microstrip bend of any angle (0 < |Angle| <= 90), square or
+    mitered; L and C of BEND/MBEND times |Angle|/90; artwork of the
+    angled corner
+
+3.0a
+[x] xmom, the EM solver of the layouts (xmom/, method of moments,
+    exact Green's function of the grounded slab): GDS + dsn ->
+    <layout>_em.sNp; mesh with an odd number of cells across the strips
+    (Chebyshev), conformal at the contacts; R, L, C with two pads as
+    loads (value, Q, package), other parts or -keep: pads as ports;
+    vias; ports de-embedded with two lines; picture of the current
+    (-pic svg/png); man page xmom.1, make install-xmom
+[x] ARTWORK > EM: Run xmom... (form: sweep, mesh, losses, parts as
+    ports), the S-parameters design_em.sNp in a display, the current
+    over the layout (slider: frequency or average, PORT: port driven,
+    colour scale), Stop, Report; SET > xmom Path, XMDS_XMOM
+[x] ARTWORK > EM: MESH before the run (xmom -meshonly: cells, port,
+    part and via sources, unknowns, matrix size; the form stays open)
+[x] the EM result kept with the design (design_em.cur, design_em.log)
+    and read back when the ARTWORK window opens; "layout changed since"
+[x] design report: section "EM model of the layout (xmom)": run table,
+    mesh, S-parameters (dB), current per driven port, xmom report
+
+==========================================================================
+2.4c
+[x] add the ability to plot a text file in the presentation
+    (trace f:path:x:y, dataset f:path:x, File... in the trace dialog;
+    ngspice wrdata files: header, complex pairs, repeated scale)
+[x] a trace that is exactly a vector name takes that vector (v-sweep)
+[x] fix: VIEWFILE note on a file cut at 8 MB read one byte too many
+
+==========================================================================
+2.4b
+
+[x] edit the layout: select, move, rotate (90 or any angle), mirror,
+    flip any single element; the pins left open are reported
+[x] lock / unlock elements of the layout
+[x] group / ungroup elements of the layout
+[x] the hand placements are saved in the design (ART line), used by the
+    exports and the report
+[x] packages: Pkg is a KiCad 5 footprint file (.kicad_mod, examples in
+    designs/uw/pkg): pads, holes and outline in the artwork, pad
+    capacitances in the simulation; Pads maps pins to pads, the other
+    pads are grounded; S1P / S2P take a Pkg (artwork)
+[x] CONTROL part: ngspice commands in the .control block, after or
+    before the analyses, run in the design folder; typed as a paragraph
+    (multi-line text box), saved as T lines
+[x] VIEWFILE part: a text file (File) shown in a window when the
+    simulation ends
+[x] manual: part III "External tools" (ngspice, ASCO, xsmith: build,
+    window, matching session, example, files, use with xMDS, keys);
+    version history as the appendix
+[x] man page xmds(1) (src/xmds.1.in); make install: PREFIX is the root
+    (bin/, share/man/man1/xmds.1, share/xmds/ manual and XMds.Xdefaults);
+    install-xsmith, install-ad, uninstall
+[x] export GDSII (KLayout)
+[x] export GERBER: top copper, ground plane, silkscreen, outline and an
+    Excellon drill file (GerbView)
+
+==========================================================================
+2.4a
+
+[x] create a full report of the current design (folder named after the
+    design, LaTeX + PSTricks: schematic, parts, graphs, tables, the whole
+    hierarchy of sub-designs; no netlist in the report)
+[x] report: the user's own introduction.tex (at the beginning) and
+    content.tex (at the end), written once and kept
+[x] fix: the unit of an operating point value in a TABLE (and in the
+    report) is A for i(..), also -i(..), abs(i(..)), k*i(..); V only
+    for voltages, none for other expressions
+[x] move the name / parameters shown next to a part on the schematic
+[x] File > Rescan Folder: read the design icons of the current folder again
+[x] report: Layout section, the artwork of the top design only (page
+    with an MSUB)
+[x] artwork: Vias = 1 | 2 | 3 vias for a pad on the ground (part on
+    the north of the pad: 1 south, 2 east + west, 3 south + east + west)
+[x] TOOLS > Smith Chart Tool (xsmith): start xsmith; path by XMDS_XSMITH
+    or SET > xsmith Path, like ngspice and ASCO
+
+==========================================================================
+2.3h
+
+[x] be able to choose a serie E12 E24 E48 E96, and select the 
+closest value, both in modeling and optimisation
+
+==========================================================================
+2.3g
+
+[x] when includeing a subfile , be able to add it using the relative path
+
+==========================================================================
+2.3f
+
+[x] need to be able to sweep betwen sections using variables and/or parameter sweep
+
+==========================================================================
+2.3e
+
+[x] enlarge the file selection dialog
+
+==========================================================================
+2.3d
+
+[x] be able to choose the section tt ff ss ...
+
+==========================================================================
+2.3c
+
+[x] be able to move the marker left to right, and be able to select
+[x] have marker function : min max and 3db bandwidth
+[x] smith chart : draw the circle of a SWR value
+[x] update the users manual
+
+==========================================================================
+2.3b
+
+[x] add the choice of model/spice/Snp for RLC and active devices
+
+==========================================================================
+2.3a
+
+[x] create a debug mode where the netlist are saved automatically
+[x] be able to encrease the amount of cores / or threads for regular modeling
+[x] encrease the amount of parallel ngspice instance for parameter sweep or montecarlo
+
+
+
