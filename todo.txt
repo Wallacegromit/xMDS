@@ -1,4 +1,4 @@
-$Id: todo.txt,v 1.30 2026/12/28 14:03:48 scordilis Exp $
+$Id: todo.txt,v 1.34 2026/12/30 13:22:15 scordilis Exp $
 
 ==========================================================================
 TO DO    ([3.3g]: the version whose list the item comes from)
@@ -15,13 +15,12 @@ for IC:
 general:
 ========
 [_] check the panel on a small screen (not tested: no X server here) [3.1c]
-[_] manual: calculator screenshot with the Hc field [3.1b]
 
 
 markers:
 ========
 
-xsmith:
+xsmith: 
 =========
 
 ngspice:
@@ -32,7 +31,6 @@ ngspice:
 
 layout:
 =======
-[_] snap two object, except if they are locked
 
 xmom:
 =========
@@ -76,6 +74,18 @@ xpatch:
 [_] xpatch: rows in the E plane, 2 x 2, coaxial probe, two layers [4.0b]
 [_] xpatch: an antenna built and measured [4.0b]
 
+x28s:
+=====
+[_] x28s: a window inside xMDS and the link with the design: read and write a
+    variable, a trace, a part (DN-008, phase 4) [4.0c]
+[_] x28s: symbolic derivative, numeric integral, curves to the displays
+    (DN-008, phase 5) [4.0c]
+[_] x28s: BAND and CSTE, the values are usual ones: compare with the original
+    calculator [4.0c]
+[_] x28s: DGTIZ (digitizing with the arrow keys) not ported [4.0c]
+[_] x28s: the display, the colours and the tree are not kept in the session
+    [4.0c]
+
 microstrip parts:
 =================
 [_] BOX: Q of the cavity modes (walls, tan d) [3.2a]
@@ -112,10 +122,28 @@ RF system pages:
 DONE, by version
 ==========================================================================
 4.0c
+[x] x28s, new tool (DN-008, phases 1 to 3): RPL calculator with a dot-matrix
+    display, solver, curves, programs, folders with inheritance, 512 Kbytes, and
+    the tools of the RPL workbook, corrected (matching, amplifiers, filters,
+    lines, link, fitting); TOOLS > RPL Calculator, SET > x28s Path, XMDS_X28S,
+    license feature X28S; manual, man page, flyer; make test
+[x] MSUB: a list of ready-made substrates (FR4, Teflon, RO4003C, alumina), kept
+    in ~/.xmds/substrates.txt; Save as... adds one; xmds -substrates; make test
 [x] displays: the middle button removes the marker under the pointer, else the
     last one (the right button opens the menu)
-[x] the version in the title of the main window: xmds, xsmith, xfilter, xpatch
-
+[x] the version in the title of the main window: xmds, xsmith, xfilter,
+    xpatch, x28s
+[x] flyer of xpatch (doc/promo/xpatch_promo); those of xmds, xmom and xsmith with
+    the features of 4.0
+[x] bin/install_excalibur.sh: the version comes from the Makefile, or is given
+[x] Smith chart window, Load from Simulation: S11 goes to the Load, S22 to the
+    Source (its impedance at the frequency of the chart)
+[x] circuit page: rotate a symbol by 45 degrees (o, O); its pins stay on the
+    grid, with short leads
+[x] ARTWORK: rotate by 45 degrees: o clockwise, O counter-clockwise
+[x] ARTWORK: snap two objects, except if they are locked: s, the last one
+    selected goes to the first; a dragged one snaps to pins and sides
+==========================================================================
 4.0b
 [x] licence.txt fill in the << >> fields, and after remove the DRAFT and PROJET
 [x] lic/author.h : LIC_DONATE to be replaced
