@@ -1,4 +1,4 @@
-$Id: todo.txt,v 1.34 2026/12/30 13:22:15 scordilis Exp $
+$Id: todo.txt,v 1.40 2026/12/31 11:02:51 scordilis Exp $
 
 ==========================================================================
 TO DO    ([3.3g]: the version whose list the item comes from)
@@ -57,34 +57,37 @@ xmom:
 [_] xmom: the side walls of the box (cavity Green function) [3.1b]
 [_] xmom: show the field of the cuts in the current view [3.1a]
 [_] xmom: a port or a via over a cut (its source against the ground) [3.1a]
-[_] xmom: compute the far field of a structure, either 3D or 2D slices
 
 xfilter:
 ========
-[_] xfilter: EM correction from the result of xmom (DN-006, phase 3) [3.3g]
-[_] xfilter: coupled lines, why xmom and the circuit differ (DN-006) [3.3g]
-[_] xfilter: pads and vias of the SMD capacitors in the model (AN-012) [3.3g]
-[_] xfilter: open and quarter-wave stubs, hairpin, band-stop (phase 4) [3.3g]
-[_] xfilter: the panel inside xMDS (phase 5) [3.3g]
+[_] xfilter: the coupling of the bends and the arms of a hairpin in its model
+    (the first run of xmom is far off, the correction makes up for it) [4.0f]
+[_] xfilter: the band-pass of stubs loaded by SMD C is too far from xmom at
+    2.45 GHz for the EM correction (S11 0.1 dB, then 0.4 dB after 3 runs) [4.0f]
+[_] designs/uw/BPF/cheb_bpf: its coupled lines touch at the steps in the artwork
+    (set Align of the MSTEP, as xfilter does; run xmom again) [4.0f]
+[_] ARTWORK: a warning when the metal of two nets touches [4.0f]
+[_] xmom: -exact by default? A wide shorted stub on a narrower via pad has half
+    its inductance without it (changes the reference results) [4.0f]
 
 xpatch:
 =======
-[_] xpatch: far field from xmom, instead of two slots (needs complex currents)
-    [4.0b]
-[_] xpatch: rows in the E plane, 2 x 2, coaxial probe, two layers [4.0b]
+[_] xmom: far field of a finite board (edge diffraction) [4.0f]
+    not from the present far field: over a dielectric it is zero along the
+    ground, so an edge has nothing to diffract but the surface wave, and
+    boards under a wavelength are out of reach of UTD. Needs the currents of
+    a ground of finite size, to be checked with a wire grid (wire.py)
+[_] xpatch: four patches along L: refused for now. The tuning gave S11 -6.4 dB
+    at 2.45 GHz, the whole antenna 1.25 away from the model of its parts (0.04
+    for two along L, 0.05 for 2 x 2); cause not found [4.0f]
+[_] xpatch: two layers (a patch over another): xmom has one metal layer and
+    one dielectric; needs its Green function for two [4.0b]
 [_] xpatch: an antenna built and measured [4.0b]
 
 x28s:
 =====
-[_] x28s: a window inside xMDS and the link with the design: read and write a
-    variable, a trace, a part (DN-008, phase 4) [4.0c]
-[_] x28s: symbolic derivative, numeric integral, curves to the displays
-    (DN-008, phase 5) [4.0c]
 [_] x28s: BAND and CSTE, the values are usual ones: compare with the original
-    calculator [4.0c]
-[_] x28s: DGTIZ (digitizing with the arrow keys) not ported [4.0c]
-[_] x28s: the display, the colours and the tree are not kept in the session
-    [4.0c]
+    calculator (needed: the listings of doc/RPL do not have them) [4.0c]
 
 microstrip parts:
 =================
@@ -97,15 +100,8 @@ microstrip parts:
 
 noise:
 ======
-[_] Touchstone parts inside sub-designs (noiseless now) [3.2c]
-[_] xmom results as noisy data (Bosma from the .s2p it writes: works
-    if used as a Touchstone part) [3.2c]
-[_] more than 12 terminals [3.2c]
-[_] Temp per part, antenna temperature at a port [3.2b]
-[_] check NF at the fitted Gopt in every run (now: residual + Lange) [3.2b]
-[_] nmcirc(), vswrcirc(), gms(); Gs assistant; matching synthesis [3.2b]
-[_] noise goals of the optimizer, noise in Monte Carlo (should work
-    on NS datasets: to test) [3.2b]
+[_] correlated base-collector shot noise of a BJT (not in the models of
+    ngspice) - DN-003, question 2 [3.2b]
 
 RF system pages:
 ================
@@ -120,6 +116,83 @@ RF system pages:
 
 ==========================================================================
 DONE, by version
+==========================================================================
+4.0h
+[x] TOOLS > External Tools: xsmith, xfilter, xpatch and x28s in a sub-menu; the
+    tools that open inside xMDS stay in TOOLS
+
+4.0g (the defects found by the technical report, src/check.sh)
+[x] netlist: a sub-design without its own MSUB is written for each substrate (and
+    for each set of text variables) that it inherits
+[x] artwork: the pours and the hand-placed vias of a sub-design are in the artwork
+    of its parent, filled against all the copper
+[x] Gerber: any number of hole and pad diameters
+[x] parameters: -x^2 is -(x^2), as in a trace and in ngspice
+[x] C with Q, default law: no conduction at d.c.
+[x] spurs: the compression by a blocker is 1 dB at the P1dB
+[x] ASK: the extinction ratio ER in dB applied once
+[x] two-ray path loss: the two laws meet, at 4 pi ht hr / lambda
+[x] MODCALC, EVM: the noise of the ADC counted once
+[x] ENVSIM: Body of the antenna with fading and a pattern
+[x] x28s DERIV: ABS, DB and RL of a complex argument
+[x] xpatch -far: on the mesh of the tuning
+[x] xmom: the loss of the ground plane, a surface impedance in the Green functions
+[x] xmom, default mesh: S11 = S22 for a symmetrical layout
+[x] manual: limits of xpatch, MVIA skin effect, losses of the discontinuities,
+    number of sources of noise engine B
+
+4.0f
+[x] xmom -vert, -pin with ground cuts: the field of these currents on the cut;
+    lossless slot, 5 mm: power in = radiated within 0.1 %; xmom/check.sh
+[x] xmom -probe r: a port inside the metal is a coaxial probe from below
+[x] xmom: a warning when the cells of a wide contact do not face each other (a
+    patch with its length along y had no resonance): -exact
+[x] xpatch: the far field of xmom beside its estimate, xpatch -far
+[x] xpatch: two patches along L (E plane), 2 x 2, a coaxial probe; example4 to 6
+[x] NOISE: Touchstone parts inside sub-designs, any depth; 32 terminals, faster
+    (ac runs, no correlation where nothing joins); Temps: a temperature per part
+    and per termination, antenna temperature (tsys, snrd); ngspice at the
+    fitted Gopt in every run (chkopt); make test
+[x] new part SNP: Touchstone data of 2 to 16 ports; xmom results are noisy data
+    (Bosma), designs/uw/MS/ratrace_nport; make test
+[x] nmcirc(), vswrcirc(), gms(), gml(); TOOLS > Source and Load Match and
+    xmds -gsmatch: source for noise, gain, noise measure or a VSWR, matching
+    networks (L, line and stub, microstrips) to the page or as sub-designs
+[x] noise goals in the optimizer, Monte Carlo and PSWEEP: checked,
+    designs/uw/SNP/lna_match; make test
+[x] xfilter: EM correction (DN-006, phase 3): Run xmom, Correct with the EM
+    Result, xfilter -em and -correct; a factor per dimension fitted on the result
+[x] xfilter: coupled lines, why xmom and the circuit differed: the centred steps
+    short-circuited the two lines in the artwork; MSTEP Align left, right
+[x] xfilter: package and pads of the SMD parts in the model, SMD0402, SMD0603;
+    new parameter Lpads of R, L, C
+[x] xfilter: open stubs, quarter-wave stubs, hairpin, band-stop (phase 4); new
+    parameter Planes of MTEE; xmom -exact
+[x] xfilter in a window of xMDS (TOOLS > Filter Design Window; phase 5)
+[x] x28s in a window of xMDS (TOOLS > RPL Window) and its link with the design:
+    ->VAR, PAR->, ->PAR, AT, SDATA, MARK; xmds -calc (DN-008, phase 4)
+[x] x28s: DERIV, symbolic derivative; INTEG, numeric integral; ->PLOT, curves to
+    a display (DN-008, phase 5)
+[x] x28s: DGTIZ, points of a curve with the arrow keys
+[x] x28s: the display, the colours, the keypad and the tree kept in the session
+
+==========================================================================
+4.0d
+[x] xmom: several runs in one result, if the mesh and the model are unchanged:
+    box Accumulate and Mesh frequency in the form of the ARTWORK window;
+    xmom -add, -addnew, -fmesh; make test
+[x] xmom: the far field from its currents: gain, realised gain, directivity,
+    efficiency, both sides with a ground cut; box Far field, FAR FIELD window
+    (3D surface, two planes, a cone), EPS, text for the ANT part, design report;
+    xmom -ff, -ffstep, xmds -farfield; make test
+[x] xmom -vert, -pin r: the currents of the ports and vias to the ground are
+    coupled and radiate (PIFA); off by default; the cells then face each other
+    at every junction; make test
+[x] application note AN-016, a meander PIFA for Bluetooth, checked with a
+    thin-wire program (doc/app_note/meander_pifa/wire.py); 3D radiation in AN-002
+    and AN-015
+[x] design report: the PDF of an EM run over a narrow band (TeX dimension)
+
 ==========================================================================
 4.0c
 [x] x28s, new tool (DN-008, phases 1 to 3): RPL calculator with a dot-matrix
@@ -175,7 +248,6 @@ DONE, by version
 [x] xsmith: a resistor as an element, in series or in parallel
 [x] xsmith: the loss of a line in the SPICE netlist
 [x] xsmith: the admittance grid is off at the start (View > Admittance Grid)
-[_] xmom: no far field (pattern, gain); xpatch and AN-015 estimate them
 ==========================================================================
 4.0a
 [x] licensing (DN-007): a trial of two months for each version, then a
