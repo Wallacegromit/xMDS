@@ -15,6 +15,7 @@ Version 4.0g. The full manual with a step‑by‑step tutorial is
 the full doc/design can be loaded by using
 > ./xMDS-4.0g-x86_64.AppImage --appimage-mount
 
+license is free
 to request the licence use the help menu
 
 The documentation was created using the help of Claude Opus 5.6.
