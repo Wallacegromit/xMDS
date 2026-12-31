@@ -7,13 +7,13 @@ using ngspice as its simulator.
 The tools xsmith (Smith chart), xfilter (filters), xpatch (patch antennas),
 x28s (RPL calculator) and xmom (EM solver) come with it.
 
-Version 4.0c. The full manual with a step‑by‑step tutorial is
+Version 4.0g. The full manual with a step‑by‑step tutorial is
 `xMDS_manual.pdf` 
 
-[screenshot](screenshots/screenshot8.png)
+[screenshot](screenshots/screenshot9.png)
 
 the full doc/design can be loaded by using
-> ./xMDS-4.0c-x86_64.AppImage --appimage-mount
+> ./xMDS-4.0g-x86_64.AppImage --appimage-mount
 
 to request the licence use the help menu
 
